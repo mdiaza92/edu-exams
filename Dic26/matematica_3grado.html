@@ -1,0 +1,1565 @@
+<!-- Examen 360° Matemática - IV Bimestre (Diciembre 2026) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3742fa">
+    <link rel="manifest" href="../manifest.json">
+    <title>Examen 360° Matemática - IV Bimestre (Edward)</title>
+    <style>
+        :root {
+            --primary: #3742fa;
+            --primary-dark: #1e272e;
+            --accent: #2ed573;
+            --accent-orange: #ffa502;
+            --bg-color: #f1f2f6;
+            --card-bg: #ffffff;
+            --text: #2f3542;
+            --border: #e4e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
+            background-color: var(--bg-color);
+            padding: 15px;
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 6px solid var(--primary);
+            position: relative;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #ffffff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.92em;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            color: #ffffff;
+            transform: scale(1.03);
+        }
+
+        .badge-student {
+            background: #eef2ff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 1.7em;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: #57606f;
+            font-size: 0.98em;
+        }
+
+        /* Barra Sticky Superior de Progreso */
+        .progress-tracker-box {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            background: #ffffff;
+            border: 3px solid var(--primary);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 18px rgba(55, 66, 250, 0.16);
+        }
+
+        .tracker-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .current-block-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .powerup-btn {
+            background: #5352ed;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.88em;
+            font-weight: bold;
+            box-shadow: 0 3px #2f3542;
+            transition: 0.15s;
+        }
+
+        .powerup-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+
+        .powerup-btn:disabled {
+            background: #bdc3c7;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .tracker-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88em;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stat-answered { color: #27ae60; font-weight: bold; }
+        .stat-pending { color: #e67e22; font-weight: bold; }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: #f1f2f6;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #dfe4ea;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5352ed, #3742fa);
+            transition: width 0.3s ease;
+        }
+
+        /* Bloques */
+        .block-banner {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin: 26px 0 14px 0;
+            font-size: 1.08em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(55, 66, 250, 0.25);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .questions-column {
+            flex: 1;
+        }
+
+        .visual-side-card {
+            width: 230px;
+            background: #eef2ff;
+            border: 3px dashed var(--primary);
+            border-radius: 18px;
+            padding: 14px;
+            text-align: center;
+            position: sticky;
+            top: 130px;
+        }
+
+        .visual-emoji {
+            font-size: 2.6em;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .visual-tag {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .diagram-container {
+            margin: 8px 0;
+            background: #ffffff;
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .diagram-svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Tarjeta de pregunta */
+        .question-card {
+            margin-bottom: 16px;
+            padding: 18px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .question-card:hover {
+            border-color: #a4b0be;
+        }
+
+        .incomplete {
+            border: 3px solid #ff4757 !important;
+            background-color: #fff5f5 !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-weight: bold;
+            color: #2f3542;
+            line-height: 1.45;
+            font-size: 1.02em;
+            flex: 1;
+        }
+
+        .btn-duda {
+            background: #fff8e1;
+            color: #d35400;
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: 0.15s;
+        }
+
+        .btn-duda.active {
+            background: #f39c12;
+            color: white;
+        }
+
+        .inline-svg-wrap {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #e4e7eb;
+            transition: 0.18s;
+            font-size: 0.97em;
+        }
+
+        .options label:hover {
+            background: #eef2ff;
+            border-color: var(--primary);
+        }
+
+        .options label.disabled-50 {
+            opacity: 0.32;
+            text-decoration: line-through;
+            pointer-events: none;
+            background: #f1f2f6;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            accent-color: var(--primary);
+            transform: scale(1.2);
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.92em;
+            line-height: 1.45;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: #eafaf1;
+            border-left: 5px solid #2ecc71;
+            color: #1e8449;
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background: #fdedec;
+            border-left: 5px solid #e74c3c;
+            color: #922b21;
+        }
+
+        .tip-badge {
+            display: inline-block;
+            margin-top: 6px;
+            background: #ffffff;
+            border: 1px solid #2ecc71;
+            color: #1e8449;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 360px;
+            height: 56px;
+            margin: 28px auto;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 5px var(--primary-dark);
+            transition: transform 0.1s;
+        }
+
+        .submit-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px var(--primary-dark);
+        }
+
+        .results-card {
+            display: none;
+            margin-top: 28px;
+            padding: 24px;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 2.6em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .topic-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .topic-stat-card {
+            background: #f8f9ff;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid #e4e7eb;
+            text-align: left;
+        }
+
+        .topic-stat-title {
+            font-weight: bold;
+            font-size: 0.94em;
+            margin-bottom: 6px;
+        }
+
+        .topic-stat-score {
+            font-size: 1.05em;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .topic-stat-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .tag-perfect { background: #e8f8f5; color: #27ae60; border: 1px solid #2ecc71; }
+        .tag-review { background: #fff8e1; color: #d35400; border: 1px solid #f39c12; }
+        .tag-danger { background: #ffebee; color: #c0392b; border: 1px solid #e74c3c; }
+
+        .share-actions {
+            background: #f8f9fa;
+            border: 2px solid #dfe4ea;
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 18px;
+        }
+
+        .btn-main-share {
+            background: #00897b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 1em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px #005b4f;
+        }
+
+        .revision-container {
+            margin-top: 22px;
+            text-align: left;
+            border-top: 2px dashed #dfe4ea;
+            padding-top: 16px;
+        }
+
+        .item-revision {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fafafa;
+            border-left: 6px solid #ccc;
+            font-size: 0.92em;
+        }
+
+        .sticky-results-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #2f3542;
+            color: white;
+            padding: 10px 20px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+        }
+
+        .sticky-results-bar.visible { display: flex; }
+
+        .sticky-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .sticky-badge {
+            background: var(--primary);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .sticky-actions { display: flex; gap: 8px; }
+
+        .sticky-btn-share, .sticky-btn-up {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .sticky-btn-share { background: #00b894; color: white; }
+        .sticky-btn-up { background: #ffffff; color: #2f3542; }
+
+        @media (max-width: 820px) {
+            .main-layout { flex-direction: column; }
+            .visual-side-card { width: 100%; position: static; }
+        }
+
+        @media (max-width: 650px) {
+            .sticky-results-bar { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="sticky-results-bar" class="sticky-results-bar">
+    <div class="sticky-info">
+        <span>🔢 Edward:</span>
+        <span class="sticky-badge" id="sticky-score-badge">-- / 20</span>
+        <span id="sticky-correct-txt">-- aciertos</span>
+    </div>
+    <div class="sticky-actions">
+        <button class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación</button>
+        <button class="sticky-btn-up" onclick="subirAlResumen()">⬆ Ver Resumen</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="nav-bar">
+        <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">📅 IV Bimestre • Diciembre 2026</div>
+    </div>
+
+    <header>
+        <h1>🔢 Evaluación 360° de Matemática</h1>
+        <p class="subtitle">IV Bimestre (Miss Sara Odar) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
+    </header>
+
+    <div id="progress-tracker-box" class="progress-tracker-box">
+        <div class="tracker-header-row">
+            <div class="current-block-badge">
+                <span id="tracker-block-name">📚 Bloque 1: Fracciones Mixtas y Heterogéneas</span>
+            </div>
+            <button type="button" class="powerup-btn" id="global-5050" onclick="usarCincuentaCincuentaGlobal()">
+                ⚡ Usar Comodín 50/50 (1 vez)
+            </button>
+        </div>
+        <div class="tracker-stats">
+            <span class="stat-answered">✅ Resueltas: <strong id="count-answered">0</strong> de <span id="count-total">40</span></span>
+            <span class="stat-pending">⏳ Faltan responder: <strong id="count-pending">40</strong></span>
+        </div>
+        <div class="progress-bar-bg">
+            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <form id="quiz-form">
+        <div id="quiz-container"></div>
+        <button type="button" class="submit-btn" onclick="submitExam()">
+            🚀 Terminar y Evaluar Matemática
+        </button>
+    </form>
+
+    <div id="results" class="results-card">
+        <h2>🎉 ¡Evaluación Completada, Edward!</h2>
+        <div class="score-display" id="final-score">-- / 20</div>
+        <p id="score-msg" style="font-size: 1.1em; font-weight: bold; margin-bottom: 18px;"></p>
+
+        <h3 style="color: var(--primary); text-align: left; margin-bottom: 8px;">📊 Diagnóstico por Bloques Temáticos:</h3>
+        <div class="topic-summary-grid" id="topic-summary"></div>
+
+        <div class="share-actions">
+            <h4 style="color: var(--primary); margin-bottom: 6px;">📲 Comparte tus resultados con Papá:</h4>
+            <p style="color: #57606f; font-size: 0.92em; margin-bottom: 12px;">En laptop copia el reporte y abre Google Chat; en tablet o celular abre el menú nativo para compartir.</p>
+            <button type="button" class="btn-main-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación con Papá</button>
+        </div>
+
+        <div id="revision-lista" class="revision-container">
+            <h4 style="margin-bottom: 10px;">📋 Revisión de Preguntas (Prioridad Errores):</h4>
+            <div id="lista-items"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const blocksMeta = [
+    {
+        id: 1,
+        title: "Bloque 1: Fracciones Mixtas y Heterogéneas (Preg. 1–10)",
+        tag: "Mixtos y Mariposa",
+        emoji: "🍕",
+        svg: `<svg class="diagram-svg" viewBox="0 0 180 125" width="170" height="118" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="46" cy="36" r="24" fill="#ffeaa7" stroke="#e17055" stroke-width="2"/>
+            <line x1="22" y1="36" x2="70" y2="36" stroke="#e17055" stroke-width="1.5"/>
+            <line x1="46" y1="12" x2="46" y2="60" stroke="#e17055" stroke-width="1.5"/>
+            <circle cx="116" cy="36" r="24" fill="#ffffff" stroke="#e17055" stroke-width="2"/>
+            <path d="M116,36 L116,12 A24,24 0 1,1 92,36 Z" fill="#ffeaa7" stroke="#e17055" stroke-width="1.5"/>
+            <text x="84" y="80" text-anchor="middle" font-size="11" font-weight="bold" fill="#2d3436">7/4 = 1 entero 3/4</text>
+            <rect x="12" y="90" width="156" height="26" rx="8" fill="#dfe6e9"/>
+            <text x="90" y="107" text-anchor="middle" font-size="10" font-weight="bold" fill="#3742fa">🦋 Aspa + Denominadores</text>
+        </svg>`
+    },
+    {
+        id: 2,
+        title: "Bloque 2: Números Decimales, Billetes y Monedas S/ (Preg. 11–20)",
+        tag: "Decimales y Soles",
+        emoji: "💵",
+        svg: `<svg class="diagram-svg" viewBox="0 0 180 125" width="170" height="118" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="8" width="160" height="38" rx="8" fill="#e8f8f5" stroke="#2ecc71" stroke-width="2"/>
+            <text x="90" y="25" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e8449">14,25 + 3,60 = 17,85</text>
+            <text x="90" y="39" text-anchor="middle" font-size="9" fill="#2d3436">¡Alinea siempre la coma!</text>
+            <rect x="18" y="56" width="90" height="44" rx="6" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/>
+            <text x="63" y="82" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">S/ 10,00</text>
+            <circle cx="142" cy="78" r="21" fill="#ffeaa7" stroke="#d35400" stroke-width="2"/>
+            <text x="142" y="82" text-anchor="middle" font-size="10" font-weight="bold" fill="#d35400">S/ 0,50</text>
+        </svg>`
+    },
+    {
+        id: 3,
+        title: "Bloque 3: Ecuaciones — Planteo y Resolución (Preg. 21–30)",
+        tag: "Balanza y Despeje",
+        emoji: "⚖️",
+        svg: `<svg class="diagram-svg" viewBox="0 0 180 120" width="170" height="112" xmlns="http://www.w3.org/2000/svg">
+            <line x1="90" y1="18" x2="90" y2="95" stroke="#2f3542" stroke-width="4"/>
+            <line x1="30" y1="36" x2="150" y2="36" stroke="#3742fa" stroke-width="4"/>
+            <rect x="20" y="40" width="50" height="24" rx="6" fill="#dff9fb" stroke="#0984e3"/>
+            <text x="45" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#0984e3">3x</text>
+            <rect x="110" y="40" width="50" height="24" rx="6" fill="#ffeaa7" stroke="#e67e22"/>
+            <text x="135" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#d35400">12</text>
+            <text x="90" y="110" text-anchor="middle" font-size="11" font-weight="bold" fill="#2d3436">3x = 12 → x = 12 ÷ 3 = 4</text>
+        </svg>`
+    },
+    {
+        id: 4,
+        title: "Bloque 4: Cuadrados Mágicos y Sólidos Geométricos (Preg. 31–40)",
+        tag: "Tableros 3×3 y 3D",
+        emoji: "🧊",
+        svg: `<svg class="diagram-svg" viewBox="0 0 180 120" width="170" height="112" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="14" width="66" height="66" fill="#fff" stroke="#3742fa" stroke-width="2"/>
+            <line x1="34" y1="14" x2="34" y2="80" stroke="#3742fa"/>
+            <line x1="56" y1="14" x2="56" y2="80" stroke="#3742fa"/>
+            <line x1="12" y1="36" x2="78" y2="36" stroke="#3742fa"/>
+            <line x1="12" y1="58" x2="78" y2="58" stroke="#3742fa"/>
+            <text x="23" y="29" text-anchor="middle" font-size="11">8</text><text x="45" y="29" text-anchor="middle" font-size="11">1</text><text x="67" y="29" text-anchor="middle" font-size="11">6</text>
+            <text x="23" y="51" text-anchor="middle" font-size="11">3</text><text x="45" y="51" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff4757">5</text><text x="67" y="51" text-anchor="middle" font-size="11">7</text>
+            <text x="23" y="73" text-anchor="middle" font-size="11">4</text><text x="45" y="73" text-anchor="middle" font-size="11">9</text><text x="67" y="73" text-anchor="middle" font-size="11">2</text>
+            <text x="45" y="98" text-anchor="middle" font-size="10" font-weight="bold" fill="#3742fa">Suma = 15</text>
+            <polygon points="105,35 140,20 165,35 130,50" fill="#a29bfe" stroke="#3742fa"/>
+            <polygon points="105,35 130,50 130,85 105,70" fill="#74b9ff" stroke="#3742fa"/>
+            <polygon points="130,50 165,35 165,70 130,85" fill="#0984e3" stroke="#3742fa"/>
+            <text x="135" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#2d3436">Cubo (3D)</text>
+        </svg>`
+    }
+];
+
+const questions = [
+    // ==================== BLOQUE 1: FRACCIONES MIXTAS Y HETEROGÉNEAS ====================
+    {
+        id: 1, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Steeven pidió 7 cuartos (7/4) de pizza para compartir en 3.° grado. Observa el gráfico SVG: ¿cómo se expresa 7/4 como número mixto?",
+        svgInline: `<svg viewBox="0 0 220 75" width="210" height="72" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="37" r="28" fill="#ffeaa7" stroke="#e17055" stroke-width="2.5"/>
+            <line x1="20" y1="37" x2="76" y2="37" stroke="#e17055" stroke-width="1.5"/>
+            <line x1="48" y1="9" x2="48" y2="65" stroke="#e17055" stroke-width="1.5"/>
+            <text x="95" y="42" font-size="18" font-weight="bold" fill="#2f3542">+</text>
+            <circle cx="145" cy="37" r="28" fill="#ffffff" stroke="#e17055" stroke-width="2.5"/>
+            <path d="M145,37 L145,9 A28,28 0 1,1 117,37 Z" fill="#ffeaa7" stroke="#e17055" stroke-width="1.5"/>
+            <line x1="117" y1="37" x2="173" y2="37" stroke="#e17055" stroke-width="1.5"/>
+            <line x1="145" y1="9" x2="145" y2="65" stroke="#e17055" stroke-width="1.5"/>
+        </svg>`,
+        options: ["1 1/4", "1 3/4", "2 1/4", "3 1/4"],
+        answer: 1,
+        explanation: "7 ÷ 4 = 1 (cociente = parte entera) y sobran 3 (residuo = numerador). Se mantiene el denominador 4: 1 3/4.",
+        tip: "💡 Tip Miss Sara: Cociente = entero, Residuo = numerador, Divisor = mismo denominador."
+    },
+    {
+        id: 2, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Convierte la fracción impropia 8/3 a número mixto usando la división (8 ÷ 3):",
+        options: ["2 1/3", "2 2/3", "3 2/3", "1 5/3"],
+        answer: 1,
+        explanation: "8 ÷ 3 = 2 y sobran 2. Por lo tanto, son 2 enteros y 2 tercios restantes: 2 2/3.",
+        tip: "💡 Tip: 3 × 2 = 6; de 6 para llegar a 8 faltan 2 → 2 2/3."
+    },
+    {
+        id: 3, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Del desafío del cuaderno: ¿cuál es el número mixto equivalente a 11/5?",
+        options: ["2 1/5", "2 2/5", "1 6/5", "3 1/5"],
+        answer: 0,
+        explanation: "Dividimos 11 ÷ 5 = 2 (porque 5 × 2 = 10) y sobra 1. Queda 2 1/5.",
+        tip: "💡 Tip: Busca cuántas veces cabe el 5 en el 11 sin pasarse."
+    },
+    {
+        id: 4, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Convierte la fracción impropia 15/4 a número mixto:",
+        options: ["3 1/4", "3 3/4", "4 1/4", "2 7/4"],
+        answer: 1,
+        explanation: "15 ÷ 4 = 3 (4 × 3 = 12) y sobran 3 (15 - 12 = 3). Resultado: 3 3/4.",
+        tip: "💡 Tip: Comprueba multiplicando: 4 × 3 + 3 = 15 → 15/4."
+    },
+    {
+        id: 5, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Ahora al revés: convierte el número mixto 2 1/3 a fracción impropia:",
+        options: ["5/3", "6/3", "7/3", "8/3"],
+        answer: 2,
+        explanation: "Se multiplica el denominador por el entero y se suma el numerador: (3 × 2 + 1) / 3 = 7/3.",
+        tip: "💡 Tip: Regla del reloj: abajo × entero + arriba, y queda el mismo denominador."
+    },
+    {
+        id: 6, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Convierte el número mixto 3 1/6 a fracción impropia (ejercicio del cuaderno):",
+        options: ["18/6", "19/6", "10/6", "13/6"],
+        answer: 1,
+        explanation: "(6 × 3 + 1) / 6 = (18 + 1) / 6 = 19/6.",
+        tip: "💡 Tip: 6 × 3 = 18, más 1 = 19 → 19/6."
+    },
+    {
+        id: 7, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "¿Por qué 1/2 y 1/3 son FRACCIONES HETEROGÉNEAS?",
+        options: [
+            "Porque tienen el mismo numerador",
+            "Porque tienen distinto denominador (2 ≠ 3)",
+            "Porque las dos son mayores que la unidad",
+            "Porque no se pueden sumar"
+        ],
+        answer: 1,
+        explanation: "Las fracciones heterogéneas tienen diferente denominador (el número de abajo es distinto), lo que indica que la unidad se dividió en distinta cantidad de partes.",
+        tip: "💡 Tip: Heterogéneas = denominadores DIFERENTES; Homogéneas = denominadores IGUALES."
+    },
+    {
+        id: 8, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Usa el Método de la Mariposa mostrado en el diagrama SVG para resolver 1/3 + 1/2:",
+        svgInline: `<svg viewBox="0 0 240 85" width="230" height="80" xmlns="http://www.w3.org/2000/svg">
+            <text x="30" y="34" font-size="16" font-weight="bold" fill="#2f3542">1</text>
+            <line x1="22" y1="40" x2="46" y2="40" stroke="#2f3542" stroke-width="2"/>
+            <text x="30" y="58" font-size="16" font-weight="bold" fill="#2f3542">3</text>
+            <text x="58" y="45" font-size="18" font-weight="bold" fill="#3742fa">+</text>
+            <text x="84" y="34" font-size="16" font-weight="bold" fill="#2f3542">1</text>
+            <line x1="76" y1="40" x2="100" y2="40" stroke="#2f3542" stroke-width="2"/>
+            <text x="84" y="58" font-size="16" font-weight="bold" fill="#2f3542">2</text>
+            <line x1="36" y1="28" x2="82" y2="54" stroke="#ff4757" stroke-width="2" stroke-dasharray="4,2"/>
+            <line x1="82" y1="28" x2="36" y2="54" stroke="#2ed573" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="118" y="45" font-size="16" font-weight="bold" fill="#2f3542">= (1×2)+(1×3) / (3×2) = ?</text>
+        </svg>`,
+        options: ["2/5", "5/6", "3/6", "2/6"],
+        answer: 1,
+        explanation: "Denominador: 3 × 2 = 6. Numerador en aspa: (1×2) + (1×3) = 2 + 3 = 5. Resultado: 5/6.",
+        tip: "💡 Tip Mariposa: Multiplica en aspa para arriba y de frente para el denominador."
+    },
+    {
+        id: 9, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Problema — El Huerto Escolar: «En el biohuerto del colegio, los niños sembraron 2/6 con lechugas y 1/3 con zanahorias. ¿Qué parte del huerto sembraron en total?» (Usa homogenización: 1/3 = 2/6):",
+        options: ["3/9", "4/6", "1/6", "3/6"],
+        answer: 1,
+        explanation: "Homogenizando 1/3 multiplicamos por 2 arriba y abajo → 2/6. Luego sumamos como homogéneas: 2/6 + 2/6 = 4/6.",
+        tip: "💡 Tip Homogenización: Convierte 1/3 en 2/6 multiplicando por 2, y luego suma solo los numeradores."
+    },
+    {
+        id: 10, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
+        text: "Calcula la sustracción heterogénea 3/4 − 1/2 (pista: homogeniza 1/2 = 2/4):",
+        options: ["2/2", "1/4", "2/4", "4/6"],
+        answer: 1,
+        explanation: "Convertimos 1/2 en 2/4. Luego restamos: 3/4 − 2/4 = 1/4.",
+        tip: "💡 Tip: Si un denominador es múltiplo del otro (4 es múltiplo de 2), homogenizar es rapidísimo."
+    },
+
+    // ==================== BLOQUE 2: NÚMEROS DECIMALES, BILLETES Y MONEDAS ====================
+    {
+        id: 11, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Si dividimos 1 sol en 10 monedas de 10 céntimos (1/10), ¿cómo se escribe 4/10 en número decimal?",
+        options: ["0,04", "0,4", "4,10", "0,004"],
+        answer: 1,
+        explanation: "El denominador 10 tiene 1 cero, así que la coma corre 1 espacio a la izquierda: 4/10 = 0,4 (cuatro décimos).",
+        tip: "💡 Tip Miss Sara: 1 cero abajo = 1 cifra después de la coma (décimos)."
+    },
+    {
+        id: 12, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Steeven pintó 25/100 del mural cuadrado de azul. ¿Cómo se representa 25/100 en número decimal?",
+        options: ["2,5", "0,25", "0,025", "25,100"],
+        answer: 1,
+        explanation: "El 100 tiene 2 ceros, así que necesitamos 2 espacios después de la coma: 0,25 (veinticinco centésimos).",
+        tip: "💡 Tip: 2 ceros en el denominador (100) = 2 cifras decimales (centésimos)."
+    },
+    {
+        id: 13, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "En el número decimal 12,45, ¿qué parte representa el número 45 que está a la derecha de la coma?",
+        options: ["La parte entera", "El separador", "La parte decimal", "La centena"],
+        answer: 2,
+        explanation: "A la izquierda de la coma está la parte entera (12), la coma es el separador, y a la derecha está la parte decimal (45).",
+        tip: "💡 Tip: Izquierda = Parte entera | Coma | Derecha = Parte decimal."
+    },
+    {
+        id: 14, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "¿Cómo se lee correctamente el número decimal 0,056 en el tablero posicional?",
+        options: [
+            "Cincuenta y seis décimos",
+            "Cincuenta y seis centésimos",
+            "Cincuenta y seis milésimos",
+            "Cinco enteros y seis décimos"
+        ],
+        answer: 2,
+        explanation: "Tiene 3 cifras después de la coma (décimo, centésimo, milésimo), por eso se lee «cincuenta y seis milésimos».",
+        tip: "💡 Tip: 1 cifra = décimos, 2 cifras = centésimos, 3 cifras = milésimos."
+    },
+    {
+        id: 15, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Calcula la suma de la clase alineando las comas: 14,25 + 3,60 =",
+        options: ["17,85", "17,25", "18,85", "14,85"],
+        answer: 0,
+        explanation: "Centésimos: 5+0=5; Décimos: 2+6=8; Unidades y decenas: 14+3=17. Bajamos la coma → 17,85.",
+        tip: "💡 Tip: Escribe un número debajo del otro haciendo coincidir la coma decimal en columna."
+    },
+    {
+        id: 16, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Resuelve la operación del cuaderno: 4,35 + 2,14 =",
+        options: ["6,39", "6,49", "5,49", "6,59"],
+        answer: 1,
+        explanation: "5+4=9 centésimos, 3+1=4 décimos, 4+2=6 enteros → 6,49.",
+        tip: "💡 Tip: Suma de derecha a izquierda igual que los números naturales y baja la coma."
+    },
+    {
+        id: 17, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Para calcular 8,5 − 3,24, ¿qué paso obligatorio enseñó Miss Sara antes de restar?",
+        options: [
+            "Quitar la coma a los dos números",
+            "Completar con un cero al 8,5 para convertirlo en 8,50",
+            "Sumar 8 + 3 primero",
+            "Cambiar el orden a 3,24 − 8,5"
+        ],
+        answer: 1,
+        explanation: "Como a 8,5 le falta la cifra de los centésimos, se completa con un cero: 8,50 − 3,24 = 5,26.",
+        tip: "💡 Tip: ¡Ojo con el espacio vacío! Completa con ceros a la derecha para tener las mismas cifras decimales."
+    },
+    {
+        id: 18, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Problema real de la clase: «Sofía fue a la bodega y compró galletas a S/ 2,40 y un jugo a S/ 3,80. Si pagó con un billete de S/ 10,00, ¿cuánto recibió de vuelto?»",
+        svgInline: `<svg viewBox="0 0 260 65" width="245" height="62" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="95" height="44" rx="6" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/>
+            <text x="57" y="37" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">S/ 10,00</text>
+            <text x="122" y="37" font-size="16" font-weight="bold" fill="#2f3542">−</text>
+            <rect x="142" y="10" width="108" height="44" rx="6" fill="#fff3cd" stroke="#f39c12" stroke-width="2"/>
+            <text x="196" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#b7791f">Gasto total:</text>
+            <text x="196" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#2f3542">2,40 + 3,80</text>
+        </svg>`,
+        options: ["S/ 6,20", "S/ 3,80", "S/ 4,20", "S/ 3,60"],
+        answer: 1,
+        explanation: "Primero sumamos el gasto: 2,40 + 3,80 = S/ 6,20. Luego restamos del billete: 10,00 − 6,20 = S/ 3,80.",
+        tip: "💡 Tip: En problemas de vuelto, primero suma todo lo que compraste y luego réstalo del billete."
+    },
+    {
+        id: 19, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "En la «Tienda en el aula», un cuaderno cuesta S/ 4,50 y un borrador S/ 0,50. Si pagas con un billete de S/ 20,00, ¿cuánto recibes de vuelto?",
+        options: ["S/ 5,00", "S/ 15,00", "S/ 14,50", "S/ 16,00"],
+        answer: 1,
+        explanation: "4,50 + 0,50 = S/ 5,00 de gasto. Con un billete de S/ 20,00: 20,00 − 5,00 = S/ 15,00.",
+        tip: "💡 Tip: 50 céntimos + 50 céntimos = 1 sol entero."
+    },
+    {
+        id: 20, block: 2, blockName: "Números Decimales, Billetes y Monedas",
+        text: "Si tienes 1 moneda de S/ 0,50, 2 monedas de S/ 0,20 y 1 moneda de S/ 0,10, ¿cuánto dinero tienes en total?",
+        options: ["S/ 0,80", "S/ 1,00", "S/ 1,20", "S/ 0,90"],
+        answer: 1,
+        explanation: "0,50 + 0,20 + 0,20 + 0,10 = 1,00 (un sol entero).",
+        tip: "💡 Tip: Suma primero los céntimos: 50 + 40 + 10 = 100 céntimos = S/ 1,00."
+    },
+
+    // ==================== BLOQUE 3: ECUACIONES (PLANTEO Y RESOLUCIÓN) ====================
+    {
+        id: 21, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "En el Diccionario Matemático de la clase, ¿qué significan las palabras «aumentado», «ganó» o «sumado»?",
+        options: ["Multiplicación (×)", "Resta (−)", "Suma (+)", "División (÷)"],
+        answer: 2,
+        explanation: "Aumentado, ganó o sumado se traducen como suma (+); disminuido, perdió o restado como resta (−).",
+        tip: "💡 Tip: Aumentar = sumar (+); Disminuir = restar (−)."
+    },
+    {
+        id: 22, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Las Canicas de Gael: «Gael tiene algunas canicas. Su abuelo le regala 8 canicas más y ahora tiene 15 en total. ¿Cuántas canicas tenía al inicio?» ¿Cuál es el planteo y la respuesta?",
+        options: [
+            "x − 8 = 15 → x = 23",
+            "x + 8 = 15 → x = 7",
+            "8x = 15 → x = 7",
+            "x + 15 = 8 → x = 7"
+        ],
+        answer: 1,
+        explanation: "Canicas iniciales = x. Le regala 8 → x + 8 = 15. Despejamos: x = 15 − 8 = 7 canicas.",
+        tip: "💡 Tip: Lo que está sumando (+) pasa al otro lado restando (−)."
+    },
+    {
+        id: 23, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "El Doble de un Número: «El doble de la edad de Mia, disminuido en 3 años, es igual a 11. ¿Cuántos años tiene Mia?»",
+        options: [
+            "2x − 3 = 11 → x = 7 años",
+            "x − 3 = 11 → x = 14 años",
+            "2x + 3 = 11 → x = 4 años",
+            "3x − 2 = 11 → x = 5 años"
+        ],
+        answer: 0,
+        explanation: "Planteo: 2x − 3 = 11. Pasamos el −3 sumando: 2x = 11 + 3 = 14. Luego x = 14 ÷ 2 = 7 años.",
+        tip: "💡 Tip: El doble de un número = 2x; el triple = 3x."
+    },
+    {
+        id: 24, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Relaciona el enunciado verbal: «El triple de un número es igual a 18». ¿Cuál es su ecuación y solución?",
+        options: [
+            "x + 3 = 18 → x = 15",
+            "3x = 18 → x = 6",
+            "2x = 18 → x = 9",
+            "x − 3 = 18 → x = 21"
+        ],
+        answer: 1,
+        explanation: "El triple de un número es 3x. Entonces 3x = 18 → x = 18 ÷ 3 = 6.",
+        tip: "💡 Tip: Cuando un número está pegado a la x (3x), está multiplicando y pasa a dividir."
+    },
+    {
+        id: 25, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Resuelve la ecuación del cuaderno: x − 24 = 56",
+        options: ["x = 32", "x = 80", "x = 70", "x = 24"],
+        answer: 1,
+        explanation: "Lo que resta pasa a sumar: x = 56 + 24 = 80.",
+        tip: "💡 Tip: Comprueba: 80 − 24 = 56. ¡Correcto!"
+    },
+    {
+        id: 26, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "El reto de las cajas de manzanas: «Camilo compró 4 cajas iguales de manzanas para su juguería. Si en total recibió 20 manzanas, ¿cuántas manzanas hay en cada caja?»",
+        options: ["4 manzanas", "5 manzanas", "16 manzanas", "6 manzanas"],
+        answer: 1,
+        explanation: "4x = 20 → x = 20 ÷ 4 = 5 manzanas en cada caja.",
+        tip: "💡 Tip: Reparto equitativo: divide el total entre el número de cajas iguales."
+    },
+    {
+        id: 27, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Resuelve la ecuación de Ecuaciones II: 4x = 24 + 4",
+        options: ["x = 6", "x = 7", "x = 8", "x = 28"],
+        answer: 1,
+        explanation: "Primero operamos la derecha: 24 + 4 = 28. Queda 4x = 28 → x = 28 ÷ 4 = 7.",
+        tip: "💡 Tip: Resuelve primero las sumas o restas de cada lado antes de dividir."
+    },
+    {
+        id: 28, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Resuelve la ecuación de clase: 3m + 5m = 36 − 4",
+        options: ["m = 4", "m = 8", "m = 32", "m = 5"],
+        answer: 0,
+        explanation: "Sumamos las incógnitas: 3m + 5m = 8m. Restamos a la derecha: 36 − 4 = 32. Queda 8m = 32 → m = 32 ÷ 8 = 4.",
+        tip: "💡 Tip: Junta las letras iguales (3m + 5m = 8m) y los números aparte."
+    },
+    {
+        id: 29, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Resuelve el ejercicio del cuaderno: 2x + x = 45",
+        options: ["x = 15", "x = 22", "x = 12", "x = 9"],
+        answer: 0,
+        explanation: "Recuerda que x sola vale 1x. Entonces 2x + 1x = 3x. Luego 3x = 45 → x = 45 ÷ 3 = 15.",
+        tip: "💡 Tip: Una «x» solita siempre tiene un 1 invisible adelante: 2x + x = 3x."
+    },
+    {
+        id: 30, block: 3, blockName: "Ecuaciones (Planteo y Resolución)",
+        text: "Resuelve la ecuación de la ficha: 25 = 2x + 5",
+        options: ["x = 15", "x = 10", "x = 20", "x = 5"],
+        answer: 1,
+        explanation: "El +5 pasa restando: 25 − 5 = 2x → 20 = 2x → x = 20 ÷ 2 = 10.",
+        tip: "💡 Tip: No importa si la x está a la derecha, el procedimiento es el mismo."
+    },
+
+    // ==================== BLOQUE 4: CUADRADOS MÁGICOS Y SÓLIDOS GEOMÉTRICOS ====================
+    {
+        id: 31, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "¿Qué es la CONSTANTE MÁGICA o SUMA MÁGICA en un cuadrado mágico?",
+        options: [
+            "El número más grande del tablero",
+            "El resultado igual que se obtiene al sumar cada fila, cada columna y cada diagonal",
+            "La cantidad de casillas vacías",
+            "El número que siempre va en una esquina"
+        ],
+        answer: 1,
+        explanation: "En un cuadrado mágico, todas las filas (horizontales), columnas (verticales) y diagonales suman exactamente la misma Constante Mágica.",
+        tip: "💡 Tip: Busca una línea que ya tenga los 3 números completos para descubrir la Suma Mágica."
+    },
+    {
+        id: 32, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "Observa el reto del sabio (Suma Mágica = 15). ¿Qué números faltan en el centro (?) y en la esquina inferior derecha (*)?",
+        svgInline: `<svg viewBox="0 0 120 120" width="115" height="115" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="108" height="108" fill="#fff" stroke="#3742fa" stroke-width="2.5"/>
+            <line x1="42" y1="6" x2="42" y2="114" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="78" y1="6" x2="78" y2="114" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="6" y1="42" x2="114" y2="42" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="6" y1="78" x2="114" y2="78" stroke="#3742fa" stroke-width="1.5"/>
+            <text x="24" y="29" text-anchor="middle" font-size="14" font-weight="bold">8</text>
+            <text x="60" y="29" text-anchor="middle" font-size="14" font-weight="bold">1</text>
+            <text x="96" y="29" text-anchor="middle" font-size="14" font-weight="bold">6</text>
+            <text x="24" y="65" text-anchor="middle" font-size="14" font-weight="bold">3</text>
+            <text x="60" y="65" text-anchor="middle" font-size="15" font-weight="bold" fill="#ff4757">?</text>
+            <text x="96" y="65" text-anchor="middle" font-size="14" font-weight="bold">7</text>
+            <text x="24" y="101" text-anchor="middle" font-size="14" font-weight="bold">4</text>
+            <text x="60" y="101" text-anchor="middle" font-size="14" font-weight="bold">9</text>
+            <text x="96" y="101" text-anchor="middle" font-size="15" font-weight="bold" fill="#2ed573">*</text>
+        </svg>`,
+        options: ["Centro = 5 y Esquina = 2", "Centro = 4 y Esquina = 3", "Centro = 6 y Esquina = 2", "Centro = 5 y Esquina = 4"],
+        answer: 0,
+        explanation: "Fila del medio: 3 + ? + 7 = 15 → 10 + ? = 15 → ? = 5. Fila inferior: 4 + 9 + * = 15 → 13 + * = 15 → * = 2.",
+        tip: "💡 Tip: Suma los dos números visibles y réstalos de la Suma Mágica (15)."
+    },
+    {
+        id: 33, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "En el ejercicio «¡Ayuda al Búho Sabio!» (Suma Mágica = 12), calcula cuánto vale A y cuánto vale B:",
+        svgInline: `<svg viewBox="0 0 120 120" width="115" height="115" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="108" height="108" fill="#fff" stroke="#3742fa" stroke-width="2.5"/>
+            <line x1="42" y1="6" x2="42" y2="114" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="78" y1="6" x2="78" y2="114" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="6" y1="42" x2="114" y2="42" stroke="#3742fa" stroke-width="1.5"/>
+            <line x1="6" y1="78" x2="114" y2="78" stroke="#3742fa" stroke-width="1.5"/>
+            <text x="24" y="29" text-anchor="middle" font-size="14" font-weight="bold">5</text>
+            <text x="60" y="29" text-anchor="middle" font-size="14" font-weight="bold">0</text>
+            <text x="96" y="29" text-anchor="middle" font-size="14" font-weight="bold">7</text>
+            <text x="24" y="65" text-anchor="middle" font-size="14" font-weight="bold">6</text>
+            <text x="60" y="65" text-anchor="middle" font-size="14" font-weight="bold">4</text>
+            <text x="96" y="65" text-anchor="middle" font-size="14" font-weight="bold">2</text>
+            <text x="24" y="101" text-anchor="middle" font-size="15" font-weight="bold" fill="#ff4757">A</text>
+            <text x="60" y="101" text-anchor="middle" font-size="14" font-weight="bold">8</text>
+            <text x="96" y="101" text-anchor="middle" font-size="15" font-weight="bold" fill="#2ed573">B</text>
+        </svg>`,
+        options: ["A = 1 y B = 3", "A = 2 y B = 2", "A = 3 y B = 1", "A = 4 y B = 0"],
+        answer: 0,
+        explanation: "Primera columna: 5 + 6 + A = 12 → 11 + A = 12 → A = 1. Tercera fila: 1 + 8 + B = 12 → 9 + B = 12 → B = 3.",
+        tip: "💡 Tip: Halla primero la letra que está en una línea donde ya conoces 2 números (la columna de A)."
+    },
+    {
+        id: 34, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "En el «Desafío de los Grandes Matemáticos», el Cuadrado B tiene Suma Mágica = 21. Fila 1: [6, 11, 4], Fila 2: [7, ?, 7], Fila 3: [8, 3, 10]. ¿Cuánto vale «?»?",
+        options: ["5", "7", "6", "8"],
+        answer: 1,
+        explanation: "Fila 2: 7 + ? + 7 = 21 → 14 + ? = 21 → ? = 7.",
+        tip: "💡 Tip: 21 − (7 + 7) = 21 − 14 = 7."
+    },
+    {
+        id: 35, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "En el estudio de los SÓLIDOS GEOMÉTRICOS, ¿cómo se llaman las «esquinas» o puntos donde se unen tres o más aristas (bolitas de plastilina en la maqueta)?",
+        options: ["Caras", "Aristas", "Vértices", "Bases"],
+        answer: 2,
+        explanation: "Caras = superficies planas (paredes); Aristas = líneas donde se unen dos caras (bordes/palitos); Vértices = esquinas donde se unen tres o más aristas (plastilina).",
+        tip: "💡 Tip: Palitos = Aristas; Bolitas de plastilina = Vértices."
+    },
+    {
+        id: 36, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "¿Por qué una pelota puede rodar fácilmente y una caja o un dado NO pueden rodar?",
+        options: [
+            "Porque la pelota es un cuerpo redondo con superficie curva, y la caja es un poliedro con todas sus caras planas",
+            "Porque el dado es más pesado que la pelota",
+            "Porque la caja no tiene aristas",
+            "Porque la pelota tiene 6 caras cuadradas"
+        ],
+        answer: 0,
+        explanation: "Los POLIEDROS (cubo, prismas, pirámides) tienen TODAS sus caras planas y no ruedan. Los CUERPOS REDONDOS (esfera, cilindro, cono) tienen al menos una superficie curva y sí ruedan.",
+        tip: "💡 Tip: Caras planas = Poliedros (no ruedan); Superficie curva = Cuerpos redondos (ruedan)."
+    },
+    {
+        id: 37, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "Observa la tabla de conteo de clase. ¿Cuántas caras, vértices y aristas tiene un CUBO?",
+        options: [
+            "5 caras, 5 vértices y 8 aristas",
+            "6 caras planas, 8 vértices y 12 aristas",
+            "5 caras, 6 vértices y 9 aristas",
+            "2 caras planas, 0 vértices y 0 aristas"
+        ],
+        answer: 1,
+        explanation: "El cubo tiene 6 caras cuadradas idénticas, 8 vértices (esquinas) y 12 aristas (bordes).",
+        tip: "💡 Tip: Cuenta en un dado: 6 caras (números del 1 al 6), 8 esquinas y 12 bordes."
+    },
+    {
+        id: 38, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "¿Qué regla cumplen TODAS las PIRÁMIDES según la diapositiva de Miss Sara?",
+        options: [
+            "Tienen 2 bases circulares y ruedan",
+            "Tienen solo 1 base, terminan en una cúspide y sus caras laterales son siempre triángulos",
+            "Todas sus caras laterales son rectángulos",
+            "No tienen vértices"
+        ],
+        answer: 1,
+        explanation: "Las pirámides tienen 1 sola base, terminan en una punta llamada cúspide y todas sus caras laterales son triángulos (ej. pirámide cuadrangular: 5 caras, 5 vértices, 8 aristas).",
+        tip: "💡 Tip: Pirámide = 1 base + cúspide arriba + caras laterales en triángulo."
+    },
+    {
+        id: 39, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "Observa los tres cuerpos redondos en SVG. ¿Cuál tiene 2 bases circulares planas y 1 cara lateral curva (como una lata de atún)?",
+        svgInline: `<svg viewBox="0 0 260 85" width="245" height="80" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="45" cy="42" r="26" fill="#74b9ff" stroke="#0984e3" stroke-width="2"/>
+            <text x="45" y="79" text-anchor="middle" font-size="10" font-weight="bold">A</text>
+            <ellipse cx="130" cy="20" rx="24" ry="8" fill="#ffeaa7" stroke="#e67e22" stroke-width="2"/>
+            <path d="M106,20 L106,56 A24,8 0 0,0 154,56 L154,20" fill="#fab1a0" stroke="#e67e22" stroke-width="2"/>
+            <text x="130" y="79" text-anchor="middle" font-size="10" font-weight="bold">B</text>
+            <polygon points="215,12 192,58 238,58" fill="#55efc4" stroke="#00b894" stroke-width="2"/>
+            <ellipse cx="215" cy="58" rx="23" ry="6" fill="#00b894"/>
+            <text x="215" y="79" text-anchor="middle" font-size="10" font-weight="bold">C</text>
+        </svg>`,
+        options: ["La esfera (A)", "El cilindro (B)", "El cono (C)", "El prisma triangular"],
+        answer: 1,
+        explanation: "El CILINDRO (figura B) tiene 2 bases circulares planas (arriba y abajo) y 1 cara lateral curva.",
+        tip: "💡 Tip: Esfera = 0 bases; Cono = 1 base + punta; Cilindro = 2 bases circulares."
+    },
+    {
+        id: 40, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
+        text: "La municipalidad quiere diseñar tachos de basura que se puedan APILAR sin rodar. ¿Cuál de estos sólidos NO debe elegir porque rueda?",
+        options: ["Cubo", "Prisma rectangular", "Cono o cilindro", "Pirámide cuadrangular"],
+        answer: 2,
+        explanation: "El cono, el cilindro y la esfera son cuerpos redondos (tienen superficie curva) y pueden rodar; los poliedros (cubo, prismas, pirámides) no ruedan.",
+        tip: "💡 Tip: Si tiene superficie curva, ¡puede rodar!"
+    }
+];
+
+const STORAGE_KEY = 'dic26_mate_edward_state';
+let userAnswers = {};
+let dudas = {};
+let comodinUsado = false;
+let comodinPreguntaId = null;
+let isExamFinished = false;
+let globalReportData = null;
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    blocksMeta.forEach(block => {
+        const banner = document.createElement('div');
+        banner.className = 'block-banner';
+        banner.id = `block-banner-${block.id}`;
+        banner.innerText = block.title;
+        container.appendChild(banner);
+
+        const layout = document.createElement('div');
+        layout.className = 'main-layout';
+
+        const qCol = document.createElement('div');
+        qCol.className = 'questions-column';
+
+        const blockQuestions = questions.filter(q => q.block === block.id);
+        blockQuestions.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${q.id}`;
+
+            const svgHTML = q.svgInline ? `<div class="inline-svg-wrap">${q.svgInline}</div>` : '';
+            const optsHTML = `<div class="options" id="opts-${q.id}">` +
+                q.options.map((opt, idx) => `
+                    <label id="opt-label-${q.id}-${idx}">
+                        <input type="radio" name="q${q.id}" value="${idx}" onchange="selectChoice(${q.id}, ${idx})">
+                        <span>${opt}</span>
+                    </label>
+                `).join('') + `</div>`;
+
+            card.innerHTML = `
+                <div class="question-header">
+                    <div class="question-title">${q.id}. ${q.text}</div>
+                    <button type="button" class="btn-duda" id="btn-duda-${q.id}" onclick="toggleDuda(${q.id})">❓ Tengo Duda</button>
+                </div>
+                ${svgHTML}
+                ${optsHTML}
+                <div class="feedback" id="feedback-${q.id}"></div>
+            `;
+            qCol.appendChild(card);
+        });
+
+        const visual = document.createElement('div');
+        visual.className = 'visual-side-card';
+        visual.innerHTML = `
+            <span class="visual-emoji">${block.emoji}</span>
+            <span class="visual-tag">${block.tag}</span>
+            <div class="diagram-container">${block.svg}</div>
+            <p style="font-size: 0.84em; color: #57606f; margin-top: 6px;">¡Calcula paso a paso, Edward! Revisa tus operaciones.</p>
+        `;
+
+        layout.appendChild(qCol);
+        layout.appendChild(visual);
+        container.appendChild(layout);
+    });
+
+    loadSavedState();
+}
+
+function selectChoice(qId, optIdx) {
+    userAnswers[qId] = optIdx;
+    document.getElementById(`card-${qId}`).classList.remove('incomplete');
+    saveState();
+    updateProgressTracker();
+}
+
+function toggleDuda(qId) {
+    dudas[qId] = !dudas[qId];
+    const btn = document.getElementById(`btn-duda-${qId}`);
+    if (dudas[qId]) {
+        btn.classList.add('active');
+        btn.innerHTML = '❓ Marcada con Duda';
+    } else {
+        btn.classList.remove('active');
+        btn.innerHTML = '❓ Tengo Duda';
+    }
+    saveState();
+}
+
+function updateProgressTracker() {
+    const answered = Object.keys(userAnswers).length;
+    const total = questions.length;
+    document.getElementById('count-answered').innerText = answered;
+    document.getElementById('count-pending').innerText = total - answered;
+    document.getElementById('progress-bar-fill').style.width = `${Math.round((answered / total) * 100)}%`;
+}
+
+function updateActiveBlockOnScroll() {
+    if (isExamFinished) return;
+    let activeTitle = blocksMeta[0].title;
+    blocksMeta.forEach(b => {
+        const el = document.getElementById(`block-banner-${b.id}`);
+        if (el && el.getBoundingClientRect().top <= 180) {
+            activeTitle = b.title;
+        }
+    });
+    document.getElementById('tracker-block-name').innerText = `📚 ${activeTitle}`;
+}
+
+function usarCincuentaCincuentaGlobal() {
+    if (comodinUsado) return;
+    const input = prompt("Edward, escribe el número de pregunta (1-40) donde quieres descartar 2 alternativas incorrectas:");
+    const qNum = parseInt(input, 10);
+    if (isNaN(qNum) || qNum < 1 || qNum > 40) {
+        alert("Ingresa un número válido entre 1 y 40.");
+        return;
+    }
+    const q = questions.find(item => item.id === qNum);
+    if (!q) return;
+    [0, 1, 2, 3].filter(idx => idx !== q.answer).slice(0, 2).forEach(idx => {
+        const lbl = document.getElementById(`opt-label-${q.id}-${idx}`);
+        if (lbl) lbl.classList.add('disabled-50');
+    });
+    comodinUsado = true;
+    comodinPreguntaId = q.id;
+    const btn = document.getElementById('global-5050');
+    btn.disabled = true;
+    btn.innerText = `⚡ Comodín Usado (Preg. ${q.id})`;
+    saveState();
+}
+
+function saveState() {
+    const state = { answers: userAnswers, dudas, comodinUsado, comodinPreguntaId };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadSavedState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+        updateProgressTracker();
+        return;
+    }
+    try {
+        const state = JSON.parse(saved);
+        if (state.answers) {
+            for (const qIdStr in state.answers) {
+                const qId = parseInt(qIdStr, 10);
+                const optIdx = state.answers[qIdStr];
+                userAnswers[qId] = optIdx;
+                const radio = document.querySelector(`input[name="q${qId}"][value="${optIdx}"]`);
+                if (radio) radio.checked = true;
+            }
+        }
+        if (state.dudas) {
+            for (const qIdStr in state.dudas) {
+                if (state.dudas[qIdStr]) {
+                    dudas[qIdStr] = true;
+                    const btn = document.getElementById(`btn-duda-${qIdStr}`);
+                    if (btn) {
+                        btn.classList.add('active');
+                        btn.innerHTML = '❓ Marcada con Duda';
+                    }
+                }
+            }
+        }
+        if (state.comodinUsado && state.comodinPreguntaId) {
+            comodinUsado = true;
+            comodinPreguntaId = state.comodinPreguntaId;
+            const q = questions.find(item => item.id === comodinPreguntaId);
+            if (q) {
+                [0, 1, 2, 3].filter(idx => idx !== q.answer).slice(0, 2).forEach(idx => {
+                    const lbl = document.getElementById(`opt-label-${q.id}-${idx}`);
+                    if (lbl) lbl.classList.add('disabled-50');
+                });
+            }
+            const btn = document.getElementById('global-5050');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = `⚡ Comodín Usado (Preg. ${comodinPreguntaId})`;
+            }
+        }
+    } catch (e) {
+        console.error(e);
+    }
+    updateProgressTracker();
+}
+
+function submitExam() {
+    let firstIncomplete = null;
+    let incompleteCount = 0;
+
+    questions.forEach(q => {
+        const card = document.getElementById(`card-${q.id}`);
+        if (userAnswers[q.id] === undefined) {
+            card.classList.add('incomplete');
+            incompleteCount++;
+            if (!firstIncomplete) firstIncomplete = card;
+        } else {
+            card.classList.remove('incomplete');
+        }
+    });
+
+    if (incompleteCount > 0) {
+        if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        alert(`⚠️ Edward, te faltan responder ${incompleteCount} pregunta(s). ¡Revisa las tarjetas en rojo!`);
+        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+
+    let correctCount = 0;
+    const blockStats = {
+        1: { total: 0, correct: 0, name: "Fracciones Mixtas y Heterogéneas" },
+        2: { total: 0, correct: 0, name: "Decimales, Billetes y Monedas" },
+        3: { total: 0, correct: 0, name: "Ecuaciones (Planteo y Resolución)" },
+        4: { total: 0, correct: 0, name: "Cuadrados Mágicos y Sólidos" }
+    };
+
+    const errorList = [];
+    const okList = [];
+
+    questions.forEach(q => {
+        blockStats[q.block].total++;
+        const fb = document.getElementById(`feedback-${q.id}`);
+        const isCorrect = userAnswers[q.id] === q.answer;
+        const givenDisplay = q.options[userAnswers[q.id]];
+        const correctDisplay = q.options[q.answer];
+
+        if (isCorrect) {
+            correctCount++;
+            blockStats[q.block].correct++;
+            fb.className = "feedback correct";
+            fb.innerHTML = `<strong>✅ ¡Correcto, Edward!</strong> ${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            okList.push({ q, givenDisplay });
+        } else {
+            fb.className = "feedback incorrect";
+            fb.innerHTML = `<strong>❌ Necesita refuerzo.</strong> Respuesta correcta: <b>${correctDisplay}</b>.<br>${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            errorList.push({
+                id: q.id,
+                block: q.block,
+                bloqueNombre: q.blockName,
+                pregunta: q.text,
+                tuRespuesta: givenDisplay,
+                respuestaCorrecta: correctDisplay,
+                dudaMarcada: !!dudas[q.id],
+                tip: q.tip,
+                explanation: q.explanation
+            });
+        }
+    });
+
+    const scoreVigesimal = Math.round((correctCount / 40) * 20);
+    document.getElementById('final-score').innerText = `${scoreVigesimal} / 20`;
+
+    const msgElem = document.getElementById('score-msg');
+    if (scoreVigesimal >= 18) {
+        msgElem.innerText = `🌟 ¡Sobresaliente, Edward! Dominas fracciones, decimales con soles, ecuaciones, cuadrados mágicos y sólidos. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#196f3d';
+    } else if (scoreVigesimal >= 14) {
+        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Repasa las preguntas con error para asegurar el 20 con Miss Sara. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#7d6608';
+    } else {
+        msgElem.innerText = `💪 ¡Buen intento, Edward! Practiquemos juntos los pasos de los bloques en amarillo/rojo con Papá. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#943126';
+    }
+
+    let summaryHtml = '';
+    for (const b in blockStats) {
+        const st = blockStats[b];
+        const pct = Math.round((st.correct / st.total) * 100);
+        let tagClass = 'tag-perfect';
+        let tagText = 'Dominado';
+        if (pct < 60) {
+            tagClass = 'tag-danger';
+            tagText = 'Refuerzo urgente';
+        } else if (pct < 80) {
+            tagClass = 'tag-review';
+            tagText = 'Repasar';
+        }
+        summaryHtml += `
+            <div class="topic-stat-card">
+                <div class="topic-stat-title">Bloque ${b}: ${st.name}</div>
+                <div class="topic-stat-score">${st.correct} / ${st.total} (${pct}%)</div>
+                <span class="topic-stat-tag ${tagClass}">${tagText}</span>
+            </div>
+        `;
+    }
+    document.getElementById('topic-summary').innerHTML = summaryHtml;
+
+    let revHtml = '';
+    errorList.forEach(err => {
+        revHtml += `
+            <div class="item-revision" style="border-left-color: #ff4757; background: #fff5f5;">
+                <p><strong>❌ Pregunta ${err.id} [${err.bloqueNombre}]:</strong> ${err.pregunta}</p>
+                <p>Tu respuesta: <em>${err.tuRespuesta}</em> | Correcta: <strong style="color:#27ae60;">${err.respuestaCorrecta}</strong></p>
+                <p style="color:#1e90ff; margin-top:4px;">💡 ${err.explanation}</p>
+                <p style="color:#27ae60; font-weight:bold; margin-top:3px;">${err.tip}</p>
+            </div>
+        `;
+    });
+    okList.forEach(item => {
+        revHtml += `
+            <div class="item-revision" style="border-left-color: #2ed573;">
+                <p><strong>✅ Pregunta ${item.q.id}:</strong> ${item.q.text}</p>
+                <p>Respuesta: <strong>${item.givenDisplay}</strong></p>
+            </div>
+        `;
+    });
+    document.getElementById('lista-items').innerHTML = revHtml;
+
+    document.getElementById('sticky-score-badge').innerText = `${scoreVigesimal} / 20`;
+    document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
+
+    globalReportData = {
+        alumno: "Edward Diaz",
+        grado: "3.° Primaria B - Sede Vigo",
+        materia: "Matemática - IV Bimestre (Miss Sara Odar)",
+        fecha: new Date().toLocaleDateString('es-PE'),
+        hora: new Date().toLocaleTimeString('es-PE'),
+        notaVigesimal: `${scoreVigesimal} / 20`,
+        aciertos: `${correctCount} de 40 aciertos`,
+        diagnosticoBloques: blockStats,
+        totalErrores: errorList.length,
+        detalleErrores: errorList
+    };
+
+    isExamFinished = true;
+    document.getElementById('progress-tracker-box').style.display = 'none';
+    const resultsCard = document.getElementById('results');
+    resultsCard.style.display = 'block';
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function generarTextoReporte() {
+    if (!globalReportData) return "No hay reporte disponible.";
+    const d = globalReportData;
+    let txt = `📊 *REPORTE DE EVALUACIÓN: MATEMÁTICA IV BIMESTRE (3.° B)*\n`;
+    txt += `👤 *Estudiante:* ${d.alumno}\n`;
+    txt += `📅 *Fecha:* ${d.fecha} - ${d.hora}\n`;
+    txt += `🏆 *Nota Obtenida:* ${d.notaVigesimal} (${d.aciertos})\n\n`;
+    txt += `📋 *DIAGNÓSTICO POR BLOQUES:*\n`;
+    for (const b in d.diagnosticoBloques) {
+        const st = d.diagnosticoBloques[b];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const icono = pct >= 80 ? '🟢' : (pct >= 60 ? '🟡' : '🔴');
+        txt += `${icono} Bloque ${b} (${st.name}): ${st.correct}/${st.total} (${pct}%)\n`;
+    }
+    if (d.totalErrores > 0) {
+        txt += `\n🚨 *PREGUNTAS A REFORZAR (${d.totalErrores}):*\n`;
+        d.detalleErrores.forEach((err, idx) => {
+            txt += `\n${idx + 1}. [Preg. ${err.id} - ${err.bloqueNombre}] ${err.pregunta.substring(0, 80)}...\n`;
+            txt += `   ❌ Edward marcó: "${err.tuRespuesta}"\n`;
+            txt += `   ✅ Correcta: "${err.respuestaCorrecta}"\n`;
+            if (err.dudaMarcada) txt += `   ⚠️ Marcada con duda durante el examen.\n`;
+            txt += `   ${err.tip}\n`;
+        });
+    } else {
+        txt += `\n🌟 ¡Impecable! Edward respondió correctamente las 40 preguntas.\n`;
+    }
+    return txt;
+}
+
+function compartirEvaluacion() {
+    const texto = generarTextoReporte();
+    const ua = navigator.userAgent || '';
+    const esTabletOMovil = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (esTabletOMovil && navigator.share) {
+        navigator.share({
+            title: "Evaluación de Matemática IV Bimestre - Edward (3.° Primaria)",
+            text: texto
+        }).catch(() => copiarAlPortapapeles(texto));
+    } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
+        window.open('https://chat.google.com/', '_blank');
+        setTimeout(() => {
+            alert("💬 ¡Reporte copiado, Edward!\n\nSe abrió Google Chat en una pestaña nueva. Pega el mensaje (Ctrl + V) para enviárselo a Papá.");
+        }, 120);
+    }
+}
+
+function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(texto).then(() => {
+            alert("📋 ¡Reporte copiado al portapapeles!");
+        }).catch(() => alert("Copia el reporte manualmente."));
+    }
+}
+
+function subirAlResumen() {
+    const results = document.getElementById('results');
+    if (results) results.scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+    updateActiveBlockOnScroll();
+    const stickyBar = document.getElementById('sticky-results-bar');
+    if (!stickyBar || !isExamFinished) {
+        if (stickyBar) stickyBar.classList.remove('visible');
+        return;
+    }
+    const quizSection = document.getElementById('quiz-container');
+    if (quizSection && quizSection.getBoundingClientRect().bottom > 120) {
+        stickyBar.classList.add('visible');
+    } else {
+        stickyBar.classList.remove('visible');
+    }
+});
+
+window.onload = renderQuiz;
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});
+    });
+}
+</script>
+</body>
+</html>
