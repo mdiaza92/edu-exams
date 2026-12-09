@@ -4,4 +4,19 @@ node_modules/
 *.log
 .vscode/*
 !.vscode/settings.json
+
+# Configuración de agentes e IA
 .agent/
+
+# Credenciales y sesiones de Google Classroom
+secrets/
+credentials.json
+token.json
+.pw-classroom-profile/
+.env
+
+# Material crudo descargado del colegio
+raw_classroom/
+
+# Entorno virtual local de Python
+.venv/
