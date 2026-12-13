@@ -1,0 +1,1469 @@
+<!-- Examen 360° Ciencia y Tecnología - IV Bimestre (Diciembre 2026) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#27ae60">
+    <link rel="manifest" href="../manifest.json">
+    <title>Examen 360° Ciencia y Tecnología - IV Bimestre (Edward)</title>
+    <style>
+        :root {
+            --primary: #27ae60;
+            --primary-dark: #1e8449;
+            --accent: #2ecc71;
+            --accent-blue: #2980b9;
+            --bg-color: #f4fbf6;
+            --card-bg: #ffffff;
+            --text: #2f3542;
+            --border: #d5e8dc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
+            background-color: var(--bg-color);
+            padding: 15px;
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 6px solid var(--primary);
+            position: relative;
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.92em;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover { background: var(--primary); color: #ffffff; transform: scale(1.03); }
+
+        .badge-student {
+            background: #eafaf1;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+        h1 { color: var(--primary-dark); text-transform: uppercase; font-size: 1.7em; margin-bottom: 6px; }
+        .subtitle { color: #57606f; font-size: 0.98em; }
+
+        .progress-tracker-box {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            background: #ffffff;
+            border: 3px solid var(--primary);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 6px 18px rgba(39, 174, 96, 0.16);
+        }
+
+        .tracker-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .current-block-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .powerup-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.88em;
+            font-weight: bold;
+            box-shadow: 0 3px var(--primary-dark);
+            transition: 0.15s;
+        }
+
+        .powerup-btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .powerup-btn:disabled { background: #bdc3c7; box-shadow: none; cursor: not-allowed; }
+
+        .tracker-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88em;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .stat-answered { color: var(--primary-dark); font-weight: bold; }
+        .stat-pending { color: #d35400; font-weight: bold; }
+
+        progress.exam-progress {
+            width: 100%;
+            height: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1px solid #d5e8dc;
+            background: #eef6f0;
+        }
+
+        progress.exam-progress::-webkit-progress-bar { background: #eef6f0; border-radius: 10px; }
+        progress.exam-progress::-webkit-progress-value { background: linear-gradient(90deg, #2ecc71, #27ae60); border-radius: 10px; transition: width 0.3s ease; }
+        progress.exam-progress::-moz-progress-bar { background: #27ae60; border-radius: 10px; }
+
+        .block-banner {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin: 26px 0 14px 0;
+            font-size: 1.08em;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.22);
+        }
+
+        .main-layout { display: flex; gap: 18px; align-items: flex-start; }
+        .questions-column { flex: 1; }
+
+        .visual-side-card {
+            width: 230px;
+            background: #eafaf1;
+            border: 3px dashed var(--primary);
+            border-radius: 18px;
+            padding: 14px;
+            text-align: center;
+            position: sticky;
+            top: 130px;
+        }
+
+        .visual-emoji { font-size: 2.5em; display: block; margin-bottom: 4px; }
+        .visual-tag {
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .diagram-container {
+            margin: 8px 0;
+            background: #ffffff;
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .diagram-svg { max-width: 100%; height: auto; }
+
+        .question-card {
+            margin-bottom: 16px;
+            padding: 18px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .question-card:hover { border-color: #82e0aa; }
+
+        .incomplete {
+            border: 3px solid #e74c3c !important;
+            background-color: #fff5f5 !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        fieldset.q-fieldset { border: none; padding: 0; margin: 0; }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        legend.question-title {
+            font-weight: bold;
+            color: #2f3542;
+            line-height: 1.45;
+            font-size: 1.02em;
+            flex: 1;
+            width: 100%;
+        }
+
+        .btn-duda {
+            background: #fff8e1;
+            color: #d35400;
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-duda.active { background: #f39c12; color: white; }
+
+        .inline-svg-wrap { margin: 10px 0; text-align: center; }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #d5e8dc;
+            transition: 0.18s;
+            font-size: 0.97em;
+            min-height: 44px;
+        }
+
+        .options label:hover { background: #eafaf1; border-color: var(--primary); }
+        .options label.disabled-50 {
+            opacity: 0.32;
+            text-decoration: line-through;
+            pointer-events: none;
+            background: #f1f2f6;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            accent-color: var(--primary);
+            transform: scale(1.2);
+        }
+
+        input[type="text"].write-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid #a9dfbf;
+            font-size: 16px;
+            font-family: inherit;
+            background: #fdfdfd;
+        }
+
+        input[type="text"].write-input:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+            background: #ffffff;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.92em;
+            line-height: 1.45;
+        }
+
+        .feedback.correct { display: block; background: #eafaf1; border-left: 5px solid #2ecc71; color: #1e8449; }
+        .feedback.incorrect { display: block; background: #fdedec; border-left: 5px solid #e74c3c; color: #922b21; }
+
+        .tip-badge {
+            display: inline-block;
+            margin-top: 6px;
+            background: #ffffff;
+            border: 1px solid #2ecc71;
+            color: #1e8449;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 380px;
+            height: 56px;
+            margin: 28px auto;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.08em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 5px var(--primary-dark);
+        }
+
+        .submit-btn:active { transform: translateY(3px); box-shadow: 0 2px var(--primary-dark); }
+
+        .results-card {
+            display: none;
+            margin-top: 28px;
+            padding: 24px;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .score-display { font-size: 2.6em; font-weight: bold; color: var(--primary-dark); margin: 10px 0; }
+
+        .topic-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .topic-stat-card {
+            background: #f4fbf6;
+            padding: 14px;
+            border-radius: 14px;
+            border: 2px solid #d5e8dc;
+            text-align: left;
+        }
+
+        .topic-stat-title { font-weight: bold; font-size: 0.94em; margin-bottom: 6px; }
+        .topic-stat-score { font-size: 1.05em; font-weight: bold; margin-bottom: 6px; }
+
+        .topic-stat-tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.8em; font-weight: bold; }
+        .tag-perfect { background: #e8f8f5; color: #1e8449; border: 1px solid #2ecc71; }
+        .tag-review { background: #fff8e1; color: #b75a00; border: 1px solid #f39c12; }
+        .tag-danger { background: #ffebee; color: #c0392b; border: 1px solid #e74c3c; }
+
+        .share-actions {
+            background: #f8f9fa;
+            border: 2px solid #dfe4ea;
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 18px;
+        }
+
+        .btn-main-share {
+            background: #00897b;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 1em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px #005b4f;
+        }
+
+        .revision-container {
+            margin-top: 22px;
+            text-align: left;
+            border-top: 2px dashed #dfe4ea;
+            padding-top: 16px;
+        }
+
+        .item-revision {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #fafafa;
+            border-left: 6px solid #ccc;
+            font-size: 0.92em;
+        }
+
+        .sticky-results-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1e3728;
+            color: white;
+            padding: 10px 20px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+        }
+
+        .sticky-results-bar.visible { display: flex; }
+        .sticky-info { display: flex; align-items: center; gap: 10px; font-weight: bold; }
+        .sticky-badge { background: var(--primary); padding: 4px 10px; border-radius: 10px; }
+        .sticky-actions { display: flex; gap: 8px; }
+
+        .sticky-btn-share, .sticky-btn-up {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .sticky-btn-share { background: #2ecc71; color: #1e3728; }
+        .sticky-btn-up { background: #ffffff; color: #1e3728; }
+
+        @media (max-width: 820px) {
+            .main-layout { flex-direction: column; }
+            .visual-side-card { width: 100%; position: static; }
+        }
+
+        @media (max-width: 650px) {
+            .sticky-results-bar { flex-direction: column; gap: 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .incomplete { animation: none; }
+            * { transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="sticky-results-bar" class="sticky-results-bar" role="region" aria-label="Resumen rápido de calificación">
+    <div class="sticky-info">
+        <span aria-hidden="true">🌿</span>
+        <span>Edward:</span>
+        <span class="sticky-badge" id="sticky-score-badge">-- / 20</span>
+        <span id="sticky-correct-txt">-- aciertos</span>
+    </div>
+    <div class="sticky-actions">
+        <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación</button>
+        <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Ver Resumen</button>
+    </div>
+</div>
+
+<div class="container">
+    <nav class="nav-bar" aria-label="Navegación del examen">
+        <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">📅 Miércoles 16 Dic 2026</div>
+    </nav>
+
+    <header>
+        <h1>🌿 Evaluación 360° de Ciencia y Tecnología</h1>
+        <p class="subtitle">IV Bimestre (Miss Sara Odar) • El Suelo, La Materia y sus Cambios, Sistema Solar, La Tierra y Energía Eléctrica</p>
+    </header>
+
+    <main id="main-content">
+        <div id="progress-tracker-box" class="progress-tracker-box" aria-live="polite">
+            <div class="tracker-header-row">
+                <div class="current-block-badge">
+                    <span id="tracker-block-name">📚 Bloque 1: El Suelo y sus Tipos</span>
+                </div>
+                <button type="button" class="powerup-btn" id="global-5050" onclick="usarCincuentaCincuentaGlobal()">
+                    ⚡ Usar Comodín 50/50 (1 vez)
+                </button>
+            </div>
+            <div class="tracker-stats">
+                <span class="stat-answered">✅ Resueltas: <strong id="count-answered">0</strong> de <span id="count-total">40</span></span>
+                <span class="stat-pending">⏳ Faltan responder: <strong id="count-pending">40</strong></span>
+            </div>
+            <progress id="progress-bar-fill" class="exam-progress" value="0" max="40" aria-label="Progreso de preguntas respondidas"></progress>
+        </div>
+
+        <form id="quiz-form" novalidate>
+            <div id="quiz-container"></div>
+            <button type="button" class="submit-btn" onclick="submitExam()">
+                🚀 Terminar y Evaluar Ciencia y Tecnología
+            </button>
+        </form>
+
+        <section id="results" class="results-card" aria-live="polite">
+            <h2>🎉 ¡Evaluación Completada, Edward!</h2>
+            <div class="score-display" id="final-score">-- / 20</div>
+            <p id="score-msg" style="font-size: 1.08em; font-weight: bold; margin-bottom: 18px;"></p>
+
+            <h3 style="color: var(--primary-dark); text-align: left; margin-bottom: 8px;">📊 Diagnóstico Científico por Bloques:</h3>
+            <div class="topic-summary-grid" id="topic-summary"></div>
+
+            <div class="share-actions">
+                <h4 style="color: var(--primary-dark); margin-bottom: 6px;">📲 Comparte tus resultados con Papá:</h4>
+                <p style="color: #57606f; font-size: 0.92em; margin-bottom: 12px;">En laptop copia el reporte y abre Google Chat; en tablet o celular abre el menú nativo para compartir.</p>
+                <button type="button" class="btn-main-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación con Papá</button>
+            </div>
+
+            <div id="revision-lista" class="revision-container">
+                <h4 style="margin-bottom: 10px;">📋 Revisión de Preguntas (Prioridad Errores y Dudas):</h4>
+                <div id="lista-items"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+const blocksMeta = [
+    {
+        id: 1,
+        title: "Bloque 1: El Suelo y sus Tipos (Preg. 1–10)",
+        tag: "Horizontes y Suelos",
+        emoji: "🌱",
+        svg: `<svg class="diagram-svg" role="img" aria-label="Horizontes del suelo O, A, B, C y R" viewBox="0 0 180 130" width="170" height="122" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="6" width="160" height="20" fill="#2ecc71" rx="4"/>
+            <text x="90" y="20" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">O: Hojas y restos</text>
+            <rect x="10" y="28" width="160" height="24" fill="#6e4727"/>
+            <text x="90" y="44" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">A: Humus y raíces</text>
+            <rect x="10" y="54" width="160" height="22" fill="#b9770e"/>
+            <text x="90" y="69" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">B: Arena y arcillas</text>
+            <rect x="10" y="78" width="160" height="22" fill="#95a5a6"/>
+            <text x="90" y="93" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">C: Rocas rotas</text>
+            <rect x="10" y="102" width="160" height="22" fill="#5d6d7e" rx="4"/>
+            <text x="90" y="117" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">R: Roca madre</text>
+        </svg>`
+    },
+    {
+        id: 2,
+        title: "Bloque 2: La Materia y sus Cambios (Preg. 11–20)",
+        tag: "Físico vs. Químico",
+        emoji: "🧪",
+        svg: `<svg class="diagram-svg" role="img" aria-label="Cambio físico y experimento del globo con CO2" viewBox="0 0 180 120" width="170" height="112" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="76" height="44" rx="8" fill="#d6eaf8" stroke="#2980b9" stroke-width="2"/>
+            <text x="46" y="27" text-anchor="middle" font-size="10" font-weight="bold" fill="#1b4f72">FÍSICO</text>
+            <text x="46" y="42" text-anchor="middle" font-size="9" fill="#2f3542">Misma sustancia</text>
+            <rect x="96" y="8" width="76" height="44" rx="8" fill="#fadbd8" stroke="#c0392b" stroke-width="2"/>
+            <text x="134" y="27" text-anchor="middle" font-size="10" font-weight="bold" fill="#922b21">QUÍMICO</text>
+            <text x="134" y="42" text-anchor="middle" font-size="9" fill="#2f3542">Sustancia nueva</text>
+            <ellipse cx="90" cy="76" rx="22" ry="16" fill="#2ecc71" stroke="#1e8449" stroke-width="2"/>
+            <text x="90" y="80" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">CO₂</text>
+            <rect x="78" y="92" width="24" height="22" rx="4" fill="#aed6f1" stroke="#2980b9"/>
+            <text x="90" y="106" text-anchor="middle" font-size="7" font-weight="bold" fill="#1b4f72">Vinagre</text>
+        </svg>`
+    },
+    {
+        id: 3,
+        title: "Bloque 3: El Sistema Solar y la Tierra (Preg. 21–30)",
+        tag: "Planetas y Movimientos",
+        emoji: "🪐",
+        svg: `<svg class="diagram-svg" role="img" aria-label="Sol y órbitas planetarias" viewBox="0 0 180 120" width="170" height="112" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="172" height="112" rx="10" fill="#1b2631"/>
+            <circle cx="34" cy="60" r="20" fill="#f1c40f" stroke="#e67e22" stroke-width="2"/>
+            <circle cx="64" cy="60" r="4" fill="#bdc3c7"/>
+            <circle cx="78" cy="60" r="6" fill="#f39c12"/>
+            <circle cx="96" cy="60" r="7" fill="#3498db"/>
+            <circle cx="114" cy="60" r="5" fill="#e74c3c"/>
+            <circle cx="136" cy="60" r="11" fill="#d35400"/>
+            <ellipse cx="160" cy="60" rx="13" ry="4" fill="none" stroke="#f9e79f" stroke-width="2"/>
+            <circle cx="160" cy="60" r="7" fill="#f7dc6f"/>
+            <text x="90" y="102" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">Rotación: 24h | Traslación: 365d 6h</text>
+        </svg>`
+    },
+    {
+        id: 4,
+        title: "Bloque 4: La Energía Eléctrica y su Ahorro (Preg. 31–40)",
+        tag: "Uso y Ahorro",
+        emoji: "💡",
+        svg: `<svg class="diagram-svg" role="img" aria-label="Foco encendido y ahorro de energía" viewBox="0 0 180 120" width="170" height="112" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="90" cy="44" r="26" fill="#f9e79f" stroke="#f39c12" stroke-width="3"/>
+            <rect x="78" y="68" width="24" height="16" rx="4" fill="#7f8c8d"/>
+            <line x1="90" y1="6" x2="90" y2="14" stroke="#f39c12" stroke-width="3"/>
+            <line x1="48" y1="44" x2="58" y2="44" stroke="#f39c12" stroke-width="3"/>
+            <line x1="122" y1="44" x2="132" y2="44" stroke="#f39c12" stroke-width="3"/>
+            <text x="90" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e8449">¡Apaga lo que no usas!</text>
+            <text x="90" y="114" text-anchor="middle" font-size="9" fill="#2f3542">Aprovecha la luz del Sol</text>
+        </svg>`
+    }
+];
+
+const questions = [
+    // ==================== BLOQUE 1: EL SUELO Y SUS TIPOS ====================
+    {
+        id: 1, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Qué es el suelo según lo estudiado en la Semana 01?",
+        options: [
+            "Una capa de aire que rodea las nubes",
+            "La capa superficial de la Tierra donde crecen las plantas y viven muchos organismos",
+            "Una masa de agua salada del océano",
+            "Un gas invisible que permite respirar"
+        ],
+        answer: 1,
+        explanation: "El suelo es la capa superficial de la Tierra donde crecen las plantas. Está formado por minerales, materia orgánica, agua y aire.",
+        tip: "💡 Tip: Suelo = capa superficial de la Tierra (minerales + materia orgánica + agua + aire)."
+    },
+    {
+        id: 2, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "Observa el diagrama del perfil del suelo. ¿En qué horizonte crecen muchas raíces y encontramos abundante humus?",
+        options: ["Horizonte C", "Horizonte A", "Horizonte R", "Horizonte O"],
+        answer: 1,
+        explanation: "El Horizonte A contiene minerales, materia orgánica, abundante humus y muchas raíces de las plantas.",
+        tip: "💡 Tip: O = hojas secas | A = Abundante humus y raíces | R = Roca madre."
+    },
+    {
+        id: 3, block: 1, blockName: "El Suelo y sus Tipos", type: "write",
+        text: "¿Cómo se le llama también al Horizonte R, que está formado por roca firme a mayor profundidad? (Escribe dos palabras):",
+        correct: "roca madre",
+        explanation: "El Horizonte R es la roca firme y sólida situada a mayor profundidad, llamada «roca madre».",
+        tip: "💡 Tip: R de Roca Madre (la capa más profunda y dura del suelo)."
+    },
+    {
+        id: 4, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Qué contiene principalmente el Horizonte O (la capa más superficial)?",
+        options: [
+            "Roca sólida y dura",
+            "Hojas secas y restos de seres vivos en descomposición",
+            "Solo arena blanca de playa",
+            "Fragmentos grandes de metal"
+        ],
+        answer: 1,
+        explanation: "El Horizonte O está arriba del suelo y contiene hojas secas y restos orgánicos en descomposición.",
+        tip: "💡 Tip: O = Orgánico (hojas secas y restos de seres vivos)."
+    },
+    {
+        id: 5, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Cuál de estas acciones ayuda a CUIDAR y proteger el suelo?",
+        options: [
+            "Quemar basura en los parques",
+            "Arrojar productos químicos en el jardín",
+            "Plantar árboles, reciclar y usar abono orgánico",
+            "Cortar todos los árboles innecesariamente"
+        ],
+        answer: 2,
+        explanation: "Para cuidar el suelo debemos plantar árboles, botar la basura en tachos, reciclar y usar abono orgánico.",
+        tip: "💡 Tip: Cuidar el suelo = árboles + reciclaje + abono orgánico."
+    },
+    {
+        id: 6, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Qué tipo de suelo tiene mucha arena y deja pasar el agua RÁPIDAMENTE (drenaje)?",
+        options: ["Suelo arcilloso", "Suelo humífero", "Suelo arenoso", "Suelo limoso"],
+        answer: 2,
+        explanation: "El suelo arenoso tiene partículas grandes de arena que dejan pasar el agua rápidamente.",
+        tip: "💡 Tip: Arena → el agua se filtra y pasa rápido (suelo arenoso)."
+    },
+    {
+        id: 7, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Qué suelo tiene partículas MUY PEQUEÑAS y retiene bastante agua (se vuelve pegajoso cuando está húmedo)?",
+        options: ["Suelo arenoso", "Suelo arcilloso", "Suelo humífero", "Suelo rocoso"],
+        answer: 1,
+        explanation: "El suelo arcilloso tiene partículas muy pequeñas que retienen bastante agua.",
+        tip: "💡 Tip: Arcilla = partículas chiquitas que atrapan y retienen bastante agua."
+    },
+    {
+        id: 8, block: 1, blockName: "El Suelo y sus Tipos", type: "write",
+        text: "¿Cómo se llama el tipo de suelo oscuro y fértil que contiene abundante humus (ideal para las plantas)? (Escribe una palabra):",
+        correct: "humifero",
+        explanation: "El suelo humífero contiene abundante humus (materia orgánica descompuesta), es oscuro, fértil y excelente para el crecimiento de muchas plantas.",
+        tip: "💡 Tip: Humus → suelo HUMÍFERO (fértil y oscuro)."
+    },
+    {
+        id: 9, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿De qué proviene el HUMUS que hace tan fértil al suelo humífero?",
+        options: [
+            "De plásticos quemados",
+            "De materia orgánica descompuesta (restos de plantas y animales)",
+            "De piedras muy grandes",
+            "De agua salada del mar"
+        ],
+        answer: 1,
+        explanation: "Según la ficha de clase, el humus se forma a partir de materia orgánica descompuesta.",
+        tip: "💡 Tip: El humus es el abono natural que nace de restos orgánicos."
+    },
+    {
+        id: 10, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
+        text: "¿Qué caracteriza al suelo LIMOSO?",
+        options: [
+            "Es fino y puede retener agua y nutrientes, favoreciendo las plantas",
+            "Solo contiene piedras duras sin agua",
+            "Deja pasar el agua sin retener nada",
+            "Es la roca madre del fondo"
+        ],
+        answer: 0,
+        explanation: "El suelo limoso tiene partículas finas (más pequeñas que la arena y más grandes que la arcilla) y retiene agua y nutrientes.",
+        tip: "💡 Tip: Limoso = fino + retiene agua y nutrientes."
+    },
+
+    // ==================== BLOQUE 2: LA MATERIA Y SUS CAMBIOS ====================
+    {
+        id: 11, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "¿Cuál es la definición correcta de MATERIA?",
+        options: [
+            "Solo lo que tiene vida",
+            "Todo aquello que tiene masa y ocupa un lugar en el espacio (volumen)",
+            "Únicamente los objetos de metal",
+            "Solo lo que podemos ver en el cielo"
+        ],
+        answer: 1,
+        explanation: "La materia es todo lo que tiene masa y ocupa un lugar en el espacio (volumen), como el agua, el aire, las piedras y los muebles.",
+        tip: "💡 Tip: Materia = MASA + ocupa lugar en el ESPACIO (volumen)."
+    },
+    {
+        id: 12, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "¿En qué tres estados principales puede presentarse la materia?",
+        options: [
+            "Grande, mediano y pequeño",
+            "Sólido, líquido y gaseoso",
+            "Frío, tibio y caliente",
+            "Arenoso, arcilloso y limoso"
+        ],
+        answer: 1,
+        explanation: "La materia se presenta en estado sólido, líquido y gaseoso.",
+        tip: "💡 Tip: Hielo (sólido), agua (líquido) y vapor (gaseoso)."
+    },
+    {
+        id: 13, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "¿Qué ocurre en un CAMBIO FÍSICO de la materia?",
+        options: [
+            "Se forma una sustancia totalmente nueva que no vuelve atrás",
+            "Cambia la forma, tamaño o estado, pero sigue siendo la misma sustancia",
+            "Siempre aparece fuego y cenizas",
+            "Desaparece toda la masa"
+        ],
+        answer: 1,
+        explanation: "En un cambio físico (derretir hielo, cortar papel, moldear plastilina) cambia la forma, tamaño o estado, pero NO se forma una sustancia nueva.",
+        tip: "💡 Tip: Cambio FÍSICO = misma sustancia, solo cambia forma, tamaño o estado."
+    },
+    {
+        id: 14, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "¿Cuál de los siguientes ejemplos de la ficha es un CAMBIO FÍSICO?",
+        options: ["Quemar madera", "Cocinar un huevo", "Derretir un cubo de hielo", "Oxidación de un clavo"],
+        answer: 2,
+        explanation: "Al derretirse el hielo pasa de sólido a líquido, pero sigue siendo agua. Quemar madera, cocinar un huevo y oxidar un clavo son cambios químicos.",
+        tip: "💡 Tip: Si sigue siendo la misma sustancia (hielo→agua), es cambio FÍSICO."
+    },
+    {
+        id: 15, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "¿Cuál de los siguientes ejemplos es un CAMBIO QUÍMICO (forma sustancias nuevas)?",
+        options: ["Cortar una hoja de papel", "Moldear plastilina", "Quemar madera (produce cenizas y gases)", "Congelar agua"],
+        answer: 2,
+        explanation: "Al quemar madera se forman cenizas y gases: son sustancias nuevas con características diferentes.",
+        tip: "💡 Tip: Cenizas, óxido, huevo cocido o fruta malograda = cambio QUÍMICO."
+    },
+    {
+        id: 16, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "Si un clavo de hierro se queda al aire húmedo y se oxida, ¿qué tipo de cambio ocurrió?",
+        options: ["Cambio físico", "Cambio químico", "No ocurrió ningún cambio", "Cambio de estación"],
+        answer: 1,
+        explanation: "El hierro oxidado se transforma en una sustancia nueva (óxido), por eso es un cambio químico.",
+        tip: "💡 Tip: Óxido = sustancia nueva = cambio QUÍMICO."
+    },
+    {
+        id: 17, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "En el experimento «El globo que se infla solo», ¿qué dos ingredientes se mezclaron dentro de la botella?",
+        options: [
+            "Agua y aceite",
+            "Vinagre y bicarbonato de sodio",
+            "Arena y piedras",
+            "Leche y azúcar"
+        ],
+        answer: 1,
+        explanation: "Se colocó ½ taza de vinagre en la botella y 2 cucharadas de bicarbonato de sodio en el globo (usando un embudo).",
+        tip: "💡 Tip: Vinagre + bicarbonato de sodio = reacción que infla el globo."
+    },
+    {
+        id: 18, block: 2, blockName: "La Materia y sus Cambios", type: "write",
+        text: "¿Qué gas se produce en el experimento al mezclar vinagre con bicarbonato de sodio? (Escribe las siglas CO2 o el nombre completo):",
+        correct: "co2",
+        explanation: "La reacción química entre vinagre y bicarbonato produce dióxido de carbono (CO₂), un gas que sube e infla el globo.",
+        tip: "💡 Tip: El gas que infla el globo es el dióxido de carbono (CO₂)."
+    },
+    {
+        id: 19, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "En el experimento del globo que se infla solo, cuando el GLOBO se estira y cambia de forma al llenarse de gas, ¿qué tipo de cambio experimenta el globo?",
+        options: ["Cambio físico", "Cambio químico", "Cambio de órbita", "Cambio eléctrico"],
+        answer: 0,
+        explanation: "El globo solo cambia de forma sin convertirse en otra sustancia: eso es un cambio físico.",
+        tip: "💡 Tip: Mezcla (vinagre + bicarbonato) = QUÍMICO; globo que se estira = FÍSICO."
+    },
+    {
+        id: 20, block: 2, blockName: "La Materia y sus Cambios", type: "choice",
+        text: "María observa que un huevo cocido no puede volver a ser huevo crudo. ¿Por qué ocurre esto?",
+        options: [
+            "Porque fue un cambio químico que transformó la materia en nuevas sustancias",
+            "Porque solo cambió de tamaño",
+            "Porque el huevo no es materia",
+            "Porque solo se enfrió"
+        ],
+        answer: 0,
+        explanation: "Cocinar un huevo es un cambio químico irreversible: cambia la composición de la materia.",
+        tip: "💡 Tip: Si no puede volver a ser como antes (huevo cocido), es cambio QUÍMICO."
+    },
+
+    // ==================== BLOQUE 3: EL SISTEMA SOLAR Y LA TIERRA ====================
+    {
+        id: 21, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Qué es el Sistema Solar?",
+        options: [
+            "Un conjunto de nubes de lluvia",
+            "El Sol y todos los cuerpos celestes (planetas, satélites, asteroides, cometas) que giran a su alrededor",
+            "Solo las estrellas que se ven de noche",
+            "La capa más profunda del suelo"
+        ],
+        answer: 1,
+        explanation: "El Sistema Solar está formado por el Sol en el centro y todos los cuerpos celestes que giran a su alrededor.",
+        tip: "💡 Tip: El Sol está en el centro y los 8 planetas giran alrededor de él."
+    },
+    {
+        id: 22, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Qué astro es el Sol y qué característica principal tiene?",
+        options: [
+            "Es un planeta rocoso sin luz",
+            "Es una estrella con luz propia que nos da luz y calor",
+            "Es un satélite que gira alrededor de la Luna",
+            "Es un asteroide de hielo"
+        ],
+        answer: 1,
+        explanation: "El Sol es una estrella en el centro del Sistema Solar; tiene luz propia y nos proporciona luz y calor.",
+        tip: "💡 Tip: El Sol NO es un planeta; es una ESTRELLA con luz propia."
+    },
+    {
+        id: 23, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Cuál es el orden CORRECTO de los 4 planetas más cercanos al Sol?",
+        options: [
+            "Venus, Mercurio, Marte, Tierra",
+            "Mercurio, Venus, Tierra, Marte",
+            "Tierra, Marte, Júpiter, Saturno",
+            "Mercurio, Tierra, Venus, Neptuno"
+        ],
+        answer: 1,
+        explanation: "Los 8 planetas en orden son: 1. Mercurio, 2. Venus, 3. Tierra, 4. Marte, 5. Júpiter, 6. Saturno, 7. Urano, 8. Neptuno.",
+        tip: "💡 Tip: M-V-T-M → Mercurio, Venus, Tierra, Marte."
+    },
+    {
+        id: 24, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Cuál es el planeta MÁS GRANDE del Sistema Solar (formado principalmente por gases)?",
+        options: ["La Tierra", "Marte", "Júpiter", "Neptuno"],
+        answer: 2,
+        explanation: "Júpiter es el quinto planeta y el más grande del Sistema Solar; es gaseoso y tiene la Gran Mancha Roja.",
+        tip: "💡 Tip: Júpiter = gigante gaseoso, el más grande de todos."
+    },
+    {
+        id: 25, block: 3, blockName: "El Sistema Solar y la Tierra", type: "write",
+        text: "¿Cómo se llama el planeta famoso por sus grandes anillos formados por hielo, rocas y polvo (6.° planeta)? (Escribe una palabra):",
+        correct: "saturno",
+        explanation: "Saturno es el sexto planeta del Sistema Solar, famoso por sus grandes anillos; su satélite más grande es Titán.",
+        tip: "💡 Tip: El señor de los anillos del espacio = ¡Saturno!"
+    },
+    {
+        id: 26, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Por qué a Marte se le conoce como el «planeta rojo» y qué dato curioso tiene?",
+        options: [
+            "Tiene color rojizo y alberga el monte Olimpo (uno de los volcanes más grandes)",
+            "Es el planeta más cercano al Sol",
+            "Tiene la mayor cantidad de océanos líquidos",
+            "Es el planeta más frío y lejano"
+        ],
+        answer: 0,
+        explanation: "Marte es el cuarto planeta, tiene color rojizo, dos lunas (Fobos y Deimos) y el volcán monte Olimpo.",
+        tip: "💡 Tip: Marte = planeta rojo + monte Olimpo + Fobos y Deimos."
+    },
+    {
+        id: 27, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Qué caracteriza a los dos últimos planetas, Urano y Neptuno?",
+        options: [
+            "Ambos son los más cercanos y calientes",
+            "Urano gira casi de lado (azul verdoso) y Neptuno es el más lejano con los vientos más rápidos",
+            "Ninguno tiene satélites",
+            "Ambos tienen color rojo brillante"
+        ],
+        answer: 1,
+        explanation: "Urano es el 7.° planeta (muy frío, gira de lado) y Neptuno es el 8.° planeta (el más lejano, azul intenso y vientos muy rápidos).",
+        tip: "💡 Tip: Urano gira de lado; Neptuno es el más lejano y ventoso."
+    },
+    {
+        id: 28, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Cuánto dura el movimiento de ROTACIÓN de la Tierra (sobre su propio eje) y qué origina?",
+        options: [
+            "365 días y origina las estaciones",
+            "Aproximadamente 24 horas y origina el día y la noche",
+            "12 meses y origina la lluvia",
+            "Una semana y origina los eclipses"
+        ],
+        answer: 1,
+        explanation: "La rotación es el giro de la Tierra sobre su eje imaginario (de oeste a este), dura ~24 horas y origina el día y la noche.",
+        tip: "💡 Tip: Rotación = giro sobre sí misma = 24 horas = Día y Noche."
+    },
+    {
+        id: 29, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "El camino que sigue la Tierra alrededor del Sol durante la TRASLACIÓN se llama:",
+        options: ["Horizonte", "Órbita", "Materia", "Eje solar"],
+        answer: 1,
+        explanation: "En la traslación, la Tierra recorre un camino llamado órbita alrededor del Sol durante ~365 días y 6 horas (1 año).",
+        tip: "💡 Tip: Traslación = alrededor del Sol en una ÓRBITA = 365 días y 6 horas."
+    },
+    {
+        id: 30, block: 3, blockName: "El Sistema Solar y la Tierra", type: "choice",
+        text: "¿Qué dos cosas juntas producen las 4 estaciones del año (primavera, verano, otoño e invierno)?",
+        options: [
+            "Solo el giro de la Luna",
+            "El movimiento de traslación y la inclinación del eje terrestre",
+            "El humo de los volcanes y las nubes",
+            "La rotación de 24 horas"
+        ],
+        answer: 1,
+        explanation: "La traslación alrededor del Sol, junto con la inclinación del eje terrestre, da origen a las cuatro estaciones.",
+        tip: "💡 Tip: Traslación + inclinación de la Tierra = 4 estaciones del año."
+    },
+
+    // ==================== BLOQUE 4: LA ENERGÍA ELÉCTRICA Y SU AHORRO ====================
+    {
+        id: 31, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Qué es la energía eléctrica según la ficha de la Semana 07?",
+        options: [
+            "Un tipo de alimento que comemos en el recreo",
+            "Una forma de energía que permite que muchos aparatos y dispositivos funcionen",
+            "Una clase de planta que crece en el suelo humífero",
+            "Una piedra del horizonte R"
+        ],
+        answer: 1,
+        explanation: "La energía eléctrica es una forma de energía que hace funcionar aparatos para iluminar, estudiar, comunicarnos y conservar alimentos.",
+        tip: "💡 Tip: Energía eléctrica = hace funcionar nuestros aparatos diarios."
+    },
+    {
+        id: 32, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Cuál de los siguientes objetos funciona con ENERGÍA ELÉCTRICA?",
+        options: ["Una piedra", "Una pelota", "Una refrigeradora", "Una cuchara de madera"],
+        answer: 2,
+        explanation: "La refrigeradora utiliza electricidad para mantener los alimentos frescos por más tiempo.",
+        tip: "💡 Tip: Enchufa o necesita corriente para funcionar → refrigeradora."
+    },
+    {
+        id: 33, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Qué función cumple la REFRIGERADORA gracias a la energía eléctrica?",
+        options: [
+            "Iluminar el patio de noche",
+            "Conservar los alimentos frescos por más tiempo",
+            "Lavar la ropa",
+            "Ver programas y noticias"
+        ],
+        answer: 1,
+        explanation: "Relación de la ficha: refrigeradora → conservar alimentos; foco → iluminar; televisor → programas y noticias; computadora → estudiar y tareas.",
+        tip: "💡 Tip: Refrigeradora = conserva alimentos."
+    },
+    {
+        id: 34, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Qué aparato nos permite principalmente realizar tareas, investigar y aprender en casa?",
+        options: ["La lavadora", "La computadora", "El foco", "La plancha"],
+        answer: 1,
+        explanation: "La computadora nos ayuda a realizar tareas escolares, investigar y aprender.",
+        tip: "💡 Tip: Estudiar y comunicarnos = computadora."
+    },
+    {
+        id: 35, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Qué significa AHORRAR energía eléctrica?",
+        options: [
+            "Dejar todos los aparatos encendidos todo el día",
+            "Utilizar la electricidad de manera responsable y evitar desperdiciarla",
+            "No estudiar nunca en casa",
+            "Encender los focos al mediodía con la ventana abierta"
+        ],
+        answer: 1,
+        explanation: "Ahorrar energía significa usar la electricidad responsablemente y no desperdiciarla cuando no se necesita.",
+        tip: "💡 Tip: Ahorrar = usar solo lo necesario y evitar desperdicio."
+    },
+    {
+        id: 36, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "Si Edward sale de su dormitorio y no hay nadie dentro, ¿qué acción responsable debe hacer?",
+        options: [
+            "Dejar el foco y el televisor encendidos",
+            "Apagar el foco al salir",
+            "Encender la computadora también",
+            "Dejar el cargador conectado solo por juego"
+        ],
+        answer: 1,
+        explanation: "Apagar los focos cuando no los utilizamos y al salir del cuarto es una acción clave para ahorrar energía.",
+        tip: "💡 Tip: ¡Último en salir, apaga la luz!"
+    },
+    {
+        id: 37, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "Durante la tarde con buen sol, ¿cómo podemos ahorrar electricidad al hacer las tareas?",
+        options: [
+            "Cerrando las cortinas y prendiendo tres focos",
+            "Aprovechando la luz natural del Sol cerca de la ventana",
+            "Dejando el televisor prendido",
+            "Encendiendo el ventilador aunque haga frío"
+        ],
+        answer: 1,
+        explanation: "Aprovechar la luz del Sol para estudiar evita encender focos innecesariamente y cuida el medio ambiente.",
+        tip: "💡 Tip: Luz del Sol = gratis, natural y ahorra energía."
+    },
+    {
+        id: 38, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "Al terminar de cargar una tablet o celular, ¿qué se debe hacer con el cargador?",
+        options: [
+            "Dejarlo enchufado todo el mes",
+            "Desconectarlo con ayuda de un adulto",
+            "Mojarlo con agua",
+            "Esconderlo debajo de la almohada"
+        ],
+        answer: 1,
+        explanation: "Las diapositivas recomiendan desconectar cargadores que no se usan, siempre con ayuda de un adulto por seguridad.",
+        tip: "💡 Tip: Seguridad + ahorro: desconectar cargadores con ayuda de un adulto."
+    },
+    {
+        id: 39, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "write",
+        text: "Completa la oración de la ficha: «Debemos apagar los __________ cuando no los necesitamos.» (Escribe una palabra en plural):",
+        correct: "focos",
+        explanation: "Frase textual de la ficha: «Debemos apagar los focos cuando no los necesitamos».",
+        tip: "💡 Tip: La luz del salón o dormitorio viene de los FOCOS."
+    },
+    {
+        id: 40, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
+        text: "¿Por qué es bueno ahorrar energía eléctrica en casa y en el colegio?",
+        options: [
+            "Porque ayuda a cuidar el medio ambiente y evita desperdiciar un recurso importante",
+            "Porque hace que la Tierra deje de girar",
+            "Porque convierte el suelo en roca madre",
+            "No sirve para nada ahorrar energía"
+        ],
+        answer: 0,
+        explanation: "En la ficha se afirma que ahorrar energía eléctrica ayuda a cuidar el medio ambiente y promueve el uso responsable.",
+        tip: "💡 Tip: Ahorrar electricidad = cuidar nuestro planeta y nuestro hogar."
+    }
+];
+
+const STORAGE_KEY = 'dic26_ciencia_edward_state';
+let userAnswers = {};
+let dudas = {};
+let comodinUsado = false;
+let comodinPreguntaId = null;
+let isExamFinished = false;
+let globalReportData = null;
+
+function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    blocksMeta.forEach(block => {
+        const banner = document.createElement('h2');
+        banner.className = 'block-banner';
+        banner.id = `block-banner-${block.id}`;
+        banner.innerText = block.title;
+        container.appendChild(banner);
+
+        const layout = document.createElement('div');
+        layout.className = 'main-layout';
+
+        const qCol = document.createElement('div');
+        qCol.className = 'questions-column';
+
+        questions.filter(q => q.block === block.id).forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${q.id}`;
+
+            const svgHTML = q.svgInline ? `<div class="inline-svg-wrap">${q.svgInline}</div>` : '';
+            let inputHTML = '';
+            if (q.type === 'choice') {
+                inputHTML = `<div class="options" id="opts-${q.id}">` +
+                    q.options.map((opt, idx) => `
+                        <label id="opt-label-${q.id}-${idx}">
+                            <input type="radio" name="q${q.id}" value="${idx}" onchange="selectChoice(${q.id}, ${idx})">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('') + `</div>`;
+            } else {
+                inputHTML = `<input type="text" class="write-input" id="write-${q.id}" aria-label="Respuesta pregunta ${q.id}" placeholder="Escribe aquí tu respuesta..." oninput="selectWrite(${q.id}, this.value)">`;
+            }
+
+            card.innerHTML = `
+                <fieldset class="q-fieldset">
+                    <div class="question-header">
+                        <legend class="question-title">${q.id}. ${q.text}</legend>
+                        <button type="button" class="btn-duda" id="btn-duda-${q.id}" aria-pressed="false" onclick="toggleDuda(${q.id})">❓ Tengo Duda</button>
+                    </div>
+                    ${svgHTML}
+                    ${inputHTML}
+                </fieldset>
+                <div class="feedback" id="feedback-${q.id}"></div>
+            `;
+            qCol.appendChild(card);
+        });
+
+        const visual = document.createElement('aside');
+        visual.className = 'visual-side-card';
+        visual.setAttribute('aria-label', `Apoyo visual ${block.tag}`);
+        visual.innerHTML = `
+            <span class="visual-emoji" aria-hidden="true">${block.emoji}</span>
+            <span class="visual-tag">${block.tag}</span>
+            <div class="diagram-container">${block.svg}</div>
+            <p style="font-size: 0.84em; color: #57606f; margin-top: 6px;">¡Tú puedes, Edward! Observa bien cada esquema.</p>
+        `;
+
+        layout.appendChild(qCol);
+        layout.appendChild(visual);
+        container.appendChild(layout);
+    });
+
+    loadSavedState();
+}
+
+function selectChoice(qId, optIdx) {
+    userAnswers[qId] = optIdx;
+    document.getElementById(`card-${qId}`).classList.remove('incomplete');
+    saveState();
+    updateProgressTracker();
+}
+
+function selectWrite(qId, val) {
+    if (val.trim() === '') delete userAnswers[qId];
+    else {
+        userAnswers[qId] = val;
+        document.getElementById(`card-${qId}`).classList.remove('incomplete');
+    }
+    saveState();
+    updateProgressTracker();
+}
+
+function toggleDuda(qId) {
+    dudas[qId] = !dudas[qId];
+    const btn = document.getElementById(`btn-duda-${qId}`);
+    btn.setAttribute('aria-pressed', String(!!dudas[qId]));
+    if (dudas[qId]) {
+        btn.classList.add('active');
+        btn.innerHTML = '❓ Marcada con Duda';
+    } else {
+        btn.classList.remove('active');
+        btn.innerHTML = '❓ Tengo Duda';
+    }
+    saveState();
+}
+
+function updateProgressTracker() {
+    const answered = Object.keys(userAnswers).length;
+    const total = questions.length;
+    document.getElementById('count-answered').innerText = answered;
+    document.getElementById('count-pending').innerText = total - answered;
+    document.getElementById('progress-bar-fill').value = answered;
+}
+
+function updateActiveBlockOnScroll() {
+    if (isExamFinished) return;
+    let activeTitle = blocksMeta[0].title;
+    blocksMeta.forEach(b => {
+        const el = document.getElementById(`block-banner-${b.id}`);
+        if (el && el.getBoundingClientRect().top <= 180) activeTitle = b.title;
+    });
+    document.getElementById('tracker-block-name').innerText = `📚 ${activeTitle}`;
+}
+
+function usarCincuentaCincuentaGlobal() {
+    if (comodinUsado) return;
+    const input = prompt("Edward, escribe el número de pregunta (1-40) de opción múltiple donde quieres descartar 2 alternativas incorrectas:");
+    const qNum = parseInt(input, 10);
+    if (isNaN(qNum) || qNum < 1 || qNum > 40) {
+        alert("Ingresa un número válido entre 1 y 40.");
+        return;
+    }
+    const q = questions.find(item => item.id === qNum);
+    if (!q || q.type !== 'choice') {
+        alert("El comodín 50/50 solo funciona en preguntas de opción múltiple.");
+        return;
+    }
+    [0, 1, 2, 3].filter(idx => idx !== q.answer).slice(0, 2).forEach(idx => {
+        const lbl = document.getElementById(`opt-label-${q.id}-${idx}`);
+        if (lbl) lbl.classList.add('disabled-50');
+    });
+    comodinUsado = true;
+    comodinPreguntaId = q.id;
+    const btn = document.getElementById('global-5050');
+    btn.disabled = true;
+    btn.innerText = `⚡ Comodín Usado (Preg. ${q.id})`;
+    saveState();
+}
+
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId }));
+}
+
+function loadSavedState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) { updateProgressTracker(); return; }
+    try {
+        const state = JSON.parse(saved);
+        if (state.answers) {
+            for (const qIdStr in state.answers) {
+                const qId = parseInt(qIdStr, 10);
+                const val = state.answers[qIdStr];
+                const q = questions.find(item => item.id === qId);
+                if (!q) continue;
+                userAnswers[qId] = val;
+                if (q.type === 'choice') {
+                    const radio = document.querySelector(`input[name="q${qId}"][value="${val}"]`);
+                    if (radio) radio.checked = true;
+                } else {
+                    const inp = document.getElementById(`write-${qId}`);
+                    if (inp) inp.value = val;
+                }
+            }
+        }
+        if (state.dudas) {
+            for (const qIdStr in state.dudas) {
+                if (state.dudas[qIdStr]) {
+                    dudas[qIdStr] = true;
+                    const btn = document.getElementById(`btn-duda-${qIdStr}`);
+                    if (btn) {
+                        btn.classList.add('active');
+                        btn.setAttribute('aria-pressed', 'true');
+                        btn.innerHTML = '❓ Marcada con Duda';
+                    }
+                }
+            }
+        }
+        if (state.comodinUsado && state.comodinPreguntaId) {
+            comodinUsado = true;
+            comodinPreguntaId = state.comodinPreguntaId;
+            const q = questions.find(item => item.id === comodinPreguntaId);
+            if (q && q.type === 'choice') {
+                [0, 1, 2, 3].filter(idx => idx !== q.answer).slice(0, 2).forEach(idx => {
+                    const lbl = document.getElementById(`opt-label-${q.id}-${idx}`);
+                    if (lbl) lbl.classList.add('disabled-50');
+                });
+            }
+            const btn = document.getElementById('global-5050');
+            if (btn) { btn.disabled = true; btn.innerText = `⚡ Comodín Usado (Preg. ${comodinPreguntaId})`; }
+        }
+    } catch (e) { console.error(e); }
+    updateProgressTracker();
+}
+
+function normalizeText(str) {
+    return String(str).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[₂.?!,'"]/g, m => m === '₂' ? '2' : '').replace(/\s+/g, " ").trim();
+}
+
+function submitExam() {
+    let firstIncomplete = null;
+    let incompleteCount = 0;
+
+    questions.forEach(q => {
+        const card = document.getElementById(`card-${q.id}`);
+        const val = userAnswers[q.id];
+        const isEmpty = (q.type === 'choice') ? (val === undefined) : (!val || String(val).trim() === '');
+        if (isEmpty) {
+            card.classList.add('incomplete');
+            incompleteCount++;
+            if (!firstIncomplete) firstIncomplete = card;
+        } else card.classList.remove('incomplete');
+    });
+
+    if (incompleteCount > 0) {
+        if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        alert(`⚠️ Edward, te faltan responder ${incompleteCount} pregunta(s). ¡Revisa las tarjetas en rojo!`);
+        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+
+    let correctCount = 0;
+    const blockStats = {
+        1: { total: 0, correct: 0, name: "El Suelo y sus Tipos" },
+        2: { total: 0, correct: 0, name: "La Materia y sus Cambios" },
+        3: { total: 0, correct: 0, name: "Sistema Solar y la Tierra" },
+        4: { total: 0, correct: 0, name: "Energía Eléctrica y Ahorro" }
+    };
+
+    const errorList = [];
+    const okList = [];
+
+    questions.forEach(q => {
+        blockStats[q.block].total++;
+        const fb = document.getElementById(`feedback-${q.id}`);
+        let isCorrect = false, givenDisplay = '', correctDisplay = '';
+
+        if (q.type === 'choice') {
+            isCorrect = userAnswers[q.id] === q.answer;
+            givenDisplay = q.options[userAnswers[q.id]];
+            correctDisplay = q.options[q.answer];
+        } else {
+            const cleanU = normalizeText(userAnswers[q.id]);
+            const cleanC = normalizeText(q.correct);
+            isCorrect = (cleanU === cleanC) || (cleanC === 'co2' && cleanU.includes('dioxido de carbono')) || (cleanU.includes(cleanC) && cleanC.length >= 4);
+            givenDisplay = userAnswers[q.id];
+            correctDisplay = q.correct;
+        }
+
+        if (isCorrect) {
+            correctCount++;
+            blockStats[q.block].correct++;
+            fb.className = "feedback correct";
+            fb.innerHTML = `<strong>✅ ¡Correcto, Edward!</strong> ${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            okList.push({ q, givenDisplay });
+        } else {
+            fb.className = "feedback incorrect";
+            fb.innerHTML = `<strong>❌ Necesita refuerzo.</strong> Respuesta correcta: <b>${correctDisplay}</b>.<br>${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            errorList.push({
+                id: q.id, block: q.block, bloqueNombre: q.blockName, pregunta: q.text,
+                tuRespuesta: givenDisplay, respuestaCorrecta: correctDisplay,
+                dudaMarcada: !!dudas[q.id], tip: q.tip, explanation: q.explanation
+            });
+        }
+    });
+
+    const scoreVigesimal = Math.round((correctCount / 40) * 20);
+    document.getElementById('final-score').innerText = `${scoreVigesimal} / 20`;
+
+    const msgElem = document.getElementById('score-msg');
+    if (scoreVigesimal >= 18) {
+        msgElem.innerText = `🌟 ¡Sobresaliente, Edward! Eres un gran científico: dominas el suelo, la materia, el espacio y la energía. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#196f3d';
+    } else if (scoreVigesimal >= 14) {
+        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Repasa las preguntas con error para asegurar el 20 el miércoles. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#7d6608';
+    } else {
+        msgElem.innerText = `💪 ¡Buen intento, Edward! Revisemos juntos los tips de los bloques en amarillo/rojo con Papá. (${correctCount}/40 aciertos)`;
+        msgElem.style.color = '#943126';
+    }
+
+    let summaryHtml = '';
+    for (const b in blockStats) {
+        const st = blockStats[b];
+        const pct = Math.round((st.correct / st.total) * 100);
+        let tagClass = 'tag-perfect', tagText = 'Dominado';
+        if (pct < 60) { tagClass = 'tag-danger'; tagText = 'Refuerzo urgente'; }
+        else if (pct < 80) { tagClass = 'tag-review'; tagText = 'Repasar'; }
+        summaryHtml += `
+            <div class="topic-stat-card">
+                <div class="topic-stat-title">Bloque ${b}: ${st.name}</div>
+                <div class="topic-stat-score">${st.correct} / ${st.total} (${pct}%)</div>
+                <span class="topic-stat-tag ${tagClass}">${tagText}</span>
+            </div>
+        `;
+    }
+    document.getElementById('topic-summary').innerHTML = summaryHtml;
+
+    let revHtml = '';
+    errorList.forEach(err => {
+        revHtml += `
+            <div class="item-revision" style="border-left-color: #e74c3c; background: #fff5f5;">
+                <p><strong>❌ Pregunta ${err.id} [${err.bloqueNombre}]${err.dudaMarcada ? ' ⚠️ (Duda)' : ''}:</strong> ${err.pregunta}</p>
+                <p>Tu respuesta: <em>${err.tuRespuesta}</em> | Correcta: <strong style="color:#1e8449;">${err.respuestaCorrecta}</strong></p>
+                <p style="color:#2980b9; margin-top:4px;">💡 ${err.explanation}</p>
+                <p style="color:#1e8449; font-weight:bold; margin-top:3px;">${err.tip}</p>
+            </div>
+        `;
+    });
+    okList.forEach(item => {
+        revHtml += `
+            <div class="item-revision" style="border-left-color: #2ecc71;">
+                <p><strong>✅ Pregunta ${item.q.id}${dudas[item.q.id] ? ' ⚠️ (Duda)' : ''}:</strong> ${item.q.text}</p>
+                <p>Respuesta: <strong>${item.givenDisplay}</strong></p>
+            </div>
+        `;
+    });
+    document.getElementById('lista-items').innerHTML = revHtml;
+
+    document.getElementById('sticky-score-badge').innerText = `${scoreVigesimal} / 20`;
+    document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
+
+    globalReportData = {
+        alumno: "Edward Diaz", grado: "3.° Primaria B - Sede Vigo",
+        materia: "Ciencia y Tecnología - IV Bimestre (Miss Sara Odar)",
+        fecha: new Date().toLocaleDateString('es-PE'), hora: new Date().toLocaleTimeString('es-PE'),
+        notaVigesimal: `${scoreVigesimal} / 20`, aciertos: `${correctCount} de 40 aciertos`,
+        diagnosticoBloques: blockStats, totalErrores: errorList.length, detalleErrores: errorList
+    };
+
+    isExamFinished = true;
+    document.getElementById('progress-tracker-box').style.display = 'none';
+    const resultsCard = document.getElementById('results');
+    resultsCard.style.display = 'block';
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function generarTextoReporte() {
+    if (!globalReportData) return "No hay reporte disponible.";
+    const d = globalReportData;
+    let txt = `📊 *REPORTE DE EVALUACIÓN: CIENCIA Y TECNOLOGÍA IV BIMESTRE (3.° B)*\n`;
+    txt += `👤 *Estudiante:* ${d.alumno}\n📅 *Fecha:* ${d.fecha} - ${d.hora}\n`;
+    txt += `🏆 *Nota Obtenida:* ${d.notaVigesimal} (${d.aciertos})\n\n📋 *DIAGNÓSTICO POR BLOQUES:*\n`;
+    for (const b in d.diagnosticoBloques) {
+        const st = d.diagnosticoBloques[b];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const icono = pct >= 80 ? '🟢' : (pct >= 60 ? '🟡' : '🔴');
+        txt += `${icono} Bloque ${b} (${st.name}): ${st.correct}/${st.total} (${pct}%)\n`;
+    }
+    if (d.totalErrores > 0) {
+        txt += `\n🚨 *PREGUNTAS A REFORZAR (${d.totalErrores}):*\n`;
+        d.detalleErrores.forEach((err, idx) => {
+            txt += `\n${idx + 1}. [Preg. ${err.id} - ${err.bloqueNombre}] ${err.pregunta.substring(0, 80)}...\n`;
+            txt += `   ❌ Edward respondió: "${err.tuRespuesta}"\n   ✅ Correcta: "${err.respuestaCorrecta}"\n`;
+            if (err.dudaMarcada) txt += `   ⚠️ Marcada con duda durante el examen.\n`;
+            txt += `   ${err.tip}\n`;
+        });
+    } else txt += `\n🌟 ¡Impecable! Edward respondió correctamente las 40 preguntas.\n`;
+    return txt;
+}
+
+function compartirEvaluacion() {
+    const texto = generarTextoReporte();
+    const ua = navigator.userAgent || '';
+    const esTabletOMovil = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (esTabletOMovil && navigator.share) {
+        navigator.share({ title: "Evaluación de Ciencia y Tecnología IV Bimestre - Edward", text: texto }).catch(() => copiarAlPortapapeles(texto));
+    } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
+        window.open('https://chat.google.com/', '_blank');
+        setTimeout(() => alert("💬 ¡Reporte copiado, Edward!\n\nSe abrió Google Chat en una pestaña nueva. Pega el mensaje (Ctrl + V) para enviárselo a Papá."), 120);
+    }
+}
+
+function copiarAlPortapapeles(texto) {
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => alert("📋 ¡Reporte copiado al portapapeles!")).catch(() => alert("Copia el reporte manualmente."));
+}
+
+function subirAlResumen() {
+    const results = document.getElementById('results');
+    if (results) results.scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+    updateActiveBlockOnScroll();
+    const stickyBar = document.getElementById('sticky-results-bar');
+    if (!stickyBar || !isExamFinished) { if (stickyBar) stickyBar.classList.remove('visible'); return; }
+    const quizSection = document.getElementById('quiz-container');
+    if (quizSection && quizSection.getBoundingClientRect().bottom > 120) stickyBar.classList.add('visible');
+    else stickyBar.classList.remove('visible');
+});
+
+window.onload = renderQuiz;
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}); });
+}
+</script>
+</body>
+</html>

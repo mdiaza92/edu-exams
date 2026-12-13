@@ -23,6 +23,8 @@ logger = logging.getLogger(__name__)
 TARGET_COURSES = {
     "matematica": "https://classroom.google.com/c/Nzk0MDYxNDIwNTUz",
     "comunicacion": "https://classroom.google.com/c/Nzk0MDYzMTYwNTQ4",
+    "ciencia_tecnologia": "https://classroom.google.com/c/Nzk0MDYzMjY5NDk2",
+    "personal_social": "https://classroom.google.com/c/Nzk0MDYzMjc1ODYw",
 }
 
 
@@ -55,7 +57,7 @@ def open_classwork_tab(page) -> bool:
         tab = page.get_by_role("link", name=re.compile(label, re.IGNORECASE))
         if tab.count() > 0 and tab.first.is_visible():
             tab.first.click()
-            page.wait_for_timeout(1800)
+            page.wait_for_timeout(2800)
             return True
     return False
 
@@ -439,6 +441,13 @@ def run() -> None:
         action="store_true",
         help="Borra descargas previas y vuelve a descargar todo.",
     )
+    parser.add_argument(
+        "--courses",
+        nargs="+",
+        choices=list(TARGET_COURSES.keys()),
+        default=["matematica", "comunicacion"],
+        help="Cursos a sincronizar.",
+    )
     args = parser.parse_args()
 
     PROFILE_DIR.mkdir(exist_ok=True)
@@ -461,7 +470,8 @@ def run() -> None:
         else:
             page.wait_for_timeout(2000)
 
-        for slug, url in TARGET_COURSES.items():
+        for slug in args.courses:
+            url = TARGET_COURSES[slug]
             print(f"\n=== Extrayendo IV BIMESTRE de: {slug.upper()} ===")
             res = process_iv_bimestre(
                 context, page, slug, url, only_missing=not args.fresh
