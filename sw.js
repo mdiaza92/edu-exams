@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tutor360-cache-v4';
+const CACHE_NAME = 'tutor360-cache-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const ASSETS = [
   './Dic26/comunicacion_3grado.html',
   './Dic26/matematica_3grado.html',
   './Dic26/ciencia_tecnologia_3grado.html',
-  './Dic26/personal_social_3grado.html'
+  './Dic26/personal_social_3grado.html',
+  './Dic26/repaso_quirurgico.html'
 ];
 
 self.addEventListener('install', (event) => {

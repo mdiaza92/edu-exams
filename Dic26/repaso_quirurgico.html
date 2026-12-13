@@ -1,0 +1,915 @@
+<!-- Repaso Quirúrgico Automático (20 Preguntas) - IV Bimestre (Diciembre 2026) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#16a085">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+    <title>Repaso Quirúrgico (20 Preguntas) - IV Bimestre (Edward)</title>
+    <style>
+        :root {
+            --primary: #16a085;
+            --primary-dark: #0e6655;
+            --accent: #1abc9c;
+            --bg-color: #f0f9f7;
+            --card-bg: #ffffff;
+            --text: #2f3542;
+            --border: #cde6e0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
+            background-color: var(--bg-color);
+            padding: 15px;
+            color: var(--text);
+            padding-bottom: 85px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: auto;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 6px solid var(--primary);
+        }
+
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.92em;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover { background: var(--primary); color: #ffffff; }
+
+        .badge-student {
+            background: #e8f8f5;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        header { text-align: center; margin-bottom: 18px; }
+        h1 { color: var(--primary-dark); text-transform: uppercase; font-size: 1.65em; margin-bottom: 6px; }
+        .subtitle { color: #57606f; font-size: 0.96em; }
+
+        /* Selector rápido de cursos */
+        .course-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .course-tab {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 2px solid #dfe4ea;
+            background: #ffffff;
+            color: #2f3542;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: 0.18s;
+            text-align: left;
+        }
+
+        .course-tab:hover { border-color: var(--primary); background: #f4fbf9; }
+        .course-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary-dark);
+            box-shadow: 0 4px 10px rgba(22, 160, 133, 0.25);
+        }
+
+        .tab-count {
+            background: #f1f2f6;
+            color: #57606f;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            white-space: nowrap;
+        }
+
+        .tab-count.has-pending { background: #ff6b6b; color: #ffffff; }
+        .course-tab.active .tab-count { background: #ffffff; color: var(--primary-dark); }
+
+        .diag-banner {
+            background: #e8f8f5;
+            border: 2px dashed var(--primary);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 0.92em;
+            color: #145a4a;
+        }
+
+        .empty-state {
+            background: #fff8e1;
+            border: 3px dashed #f39c12;
+            border-radius: 18px;
+            padding: 26px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .empty-state h3 { color: #b75a00; margin-bottom: 8px; }
+        .empty-state p { color: #57606f; margin-bottom: 16px; }
+
+        .btn-go-exam {
+            display: inline-block;
+            background: var(--primary);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-weight: bold;
+            box-shadow: 0 4px var(--primary-dark);
+        }
+
+        /* Barra sticky de progreso */
+        .progress-tracker-box {
+            position: sticky;
+            top: 8px;
+            z-index: 90;
+            background: #ffffff;
+            border: 3px solid var(--primary);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 18px rgba(22, 160, 133, 0.16);
+        }
+
+        .tracker-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .current-block-badge {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.88em;
+            font-weight: bold;
+        }
+
+        .powerup-btn {
+            background: #1abc9c;
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.86em;
+            font-weight: bold;
+            box-shadow: 0 3px var(--primary-dark);
+        }
+
+        .powerup-btn:disabled { background: #bdc3c7; box-shadow: none; cursor: not-allowed; }
+
+        .tracker-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88em;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        progress.exam-progress {
+            width: 100%;
+            height: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 1px solid var(--border);
+            background: #eaf6f3;
+        }
+
+        progress.exam-progress::-webkit-progress-bar { background: #eaf6f3; border-radius: 10px; }
+        progress.exam-progress::-webkit-progress-value { background: linear-gradient(90deg, #1abc9c, #16a085); border-radius: 10px; }
+        progress.exam-progress::-moz-progress-bar { background: #16a085; border-radius: 10px; }
+
+        .block-banner {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 11px 16px;
+            border-radius: 14px;
+            margin: 22px 0 14px 0;
+            font-size: 1.05em;
+            font-weight: bold;
+        }
+
+        .question-card {
+            margin-bottom: 14px;
+            padding: 18px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            background: #ffffff;
+        }
+
+        .origin-tag {
+            display: inline-block;
+            font-size: 0.76em;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .origin-error { background: #ffebee; color: #c0392b; border: 1px solid #e74c3c; }
+        .origin-duda { background: #fff8e1; color: #b75a00; border: 1px solid #f39c12; }
+        .origin-refuerzo { background: #e8f8f5; color: #0e6655; border: 1px solid #16a085; }
+
+        .incomplete {
+            border: 3px solid #e74c3c !important;
+            background-color: #fff5f5 !important;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        fieldset.q-fieldset { border: none; padding: 0; margin: 0; }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        legend.question-title { font-weight: bold; line-height: 1.45; font-size: 1.01em; flex: 1; width: 100%; }
+
+        .btn-duda {
+            background: #fff8e1;
+            color: #d35400;
+            border: 2px solid #f39c12;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 0.78em;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .btn-duda.active { background: #f39c12; color: #ffffff; }
+
+        .reading-box {
+            background: #f8fffe;
+            border-left: 5px solid var(--primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.92em;
+        }
+
+        .inline-svg-wrap { margin: 10px 0; text-align: center; }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            min-height: 44px;
+        }
+
+        .options label:hover { background: #e8f8f5; border-color: var(--primary); }
+        .options label.disabled-50 { opacity: 0.32; text-decoration: line-through; pointer-events: none; background: #f1f2f6; }
+        .options input[type="radio"] { margin-right: 12px; accent-color: var(--primary); transform: scale(1.2); }
+
+        input[type="text"].write-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid #a3e4d7;
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        .feedback { display: none; margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 0.92em; line-height: 1.45; }
+        .feedback.correct { display: block; background: #eafaf1; border-left: 5px solid #2ecc71; color: #1e8449; }
+        .feedback.incorrect { display: block; background: #fdedec; border-left: 5px solid #e74c3c; color: #922b21; }
+
+        .tip-badge {
+            display: inline-block;
+            margin-top: 5px;
+            background: #ffffff;
+            border: 1px solid #2ecc71;
+            color: #1e8449;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.88em;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 380px;
+            height: 54px;
+            margin: 26px auto;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.06em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 5px var(--primary-dark);
+        }
+
+        .results-card {
+            display: none;
+            margin-top: 24px;
+            padding: 22px;
+            border-radius: 20px;
+            border: 3px solid var(--primary);
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .score-display { font-size: 2.5em; font-weight: bold; color: var(--primary-dark); margin: 8px 0; }
+
+        .topic-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .topic-stat-card { background: #f0f9f7; padding: 14px; border-radius: 14px; border: 2px solid var(--border); text-align: left; }
+        .topic-stat-tag { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.8em; font-weight: bold; margin-top: 4px; }
+        .tag-perfect { background: #e8f8f5; color: #1e8449; border: 1px solid #2ecc71; }
+        .tag-review { background: #fff8e1; color: #b75a00; border: 1px solid #f39c12; }
+        .tag-danger { background: #ffebee; color: #c0392b; border: 1px solid #e74c3c; }
+
+        .btn-main-share {
+            background: #00897b;
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-size: 0.98em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px #005b4f;
+            margin-top: 8px;
+        }
+
+        .revision-container { margin-top: 18px; text-align: left; border-top: 2px dashed #dfe4ea; padding-top: 14px; }
+        .item-revision { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: #fafafa; border-left: 6px solid #ccc; font-size: 0.9em; }
+
+        .sticky-results-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0e3b32;
+            color: #ffffff;
+            padding: 10px 20px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .sticky-results-bar.visible { display: flex; }
+        .sticky-badge { background: var(--primary); padding: 4px 10px; border-radius: 10px; font-weight: bold; }
+        .sticky-btn-share, .sticky-btn-up { border: none; padding: 8px 12px; border-radius: 10px; font-weight: bold; font-family: inherit; cursor: pointer; margin-left: 6px; }
+        .sticky-btn-share { background: #1abc9c; color: #0e3b32; }
+        .sticky-btn-up { background: #ffffff; color: #0e3b32; }
+
+        @media (max-width: 650px) {
+            .sticky-results-bar { flex-direction: column; gap: 8px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .incomplete { animation: none; }
+            * { transition: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="sticky-results-bar" class="sticky-results-bar" role="region" aria-label="Resumen rápido de repaso">
+    <div>
+        <span aria-hidden="true">🎯</span>
+        <strong>Edward:</strong>
+        <span class="sticky-badge" id="sticky-score-badge">-- / 20</span>
+        <span id="sticky-correct-txt">-- aciertos</span>
+    </div>
+    <div>
+        <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir</button>
+        <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Resumen</button>
+    </div>
+</div>
+
+<div class="container">
+    <nav class="nav-bar" aria-label="Navegación principal">
+        <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">🎯 Repaso Inteligente</div>
+    </nav>
+
+    <header>
+        <h1>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h1>
+        <p class="subtitle">Prioriza tus errores, dudas y bloques más débiles de cada evaluación del IV Bimestre</p>
+    </header>
+
+    <main>
+        <div class="course-tabs" id="course-tabs" role="tablist" aria-label="Selector de curso para repaso"></div>
+        <div id="diag-banner" class="diag-banner" style="display:none;"></div>
+        <div id="empty-state" class="empty-state" style="display:none;"></div>
+
+        <div id="exam-area" style="display:none;">
+            <div id="progress-tracker-box" class="progress-tracker-box" aria-live="polite">
+                <div class="tracker-header-row">
+                    <div class="current-block-badge">
+                        <span id="tracker-block-name">📚 Bloque 1: Prioridad Errores y Dudas (1–10)</span>
+                    </div>
+                    <button type="button" class="powerup-btn" id="global-5050" onclick="usarCincuentaCincuentaGlobal()">
+                        ⚡ Usar Comodín 50/50 (1 vez)
+                    </button>
+                </div>
+                <div class="tracker-stats">
+                    <span style="color:#0e6655; font-weight:bold;">✅ Resueltas: <strong id="count-answered">0</strong> de 20</span>
+                    <span style="color:#d35400; font-weight:bold;">⏳ Faltan: <strong id="count-pending">20</strong></span>
+                </div>
+                <progress id="progress-bar-fill" class="exam-progress" value="0" max="20" aria-label="Progreso del repaso"></progress>
+            </div>
+
+            <form id="quiz-form" novalidate>
+                <div id="quiz-container"></div>
+                <button type="button" class="submit-btn" onclick="submitExam()">
+                    🚀 Calificar Repaso Quirúrgico
+                </button>
+            </form>
+
+            <section id="results" class="results-card" aria-live="polite">
+                <h2>🎉 ¡Repaso Completado, Edward!</h2>
+                <div class="score-display" id="final-score">-- / 20</div>
+                <p id="score-msg" style="font-size: 1.05em; font-weight: bold; margin-bottom: 14px;"></p>
+                <div class="topic-summary-grid" id="topic-summary"></div>
+                <button type="button" class="btn-main-share" onclick="compartirEvaluacion()">📲 Compartir Resultado con Papá</button>
+                <div id="revision-lista" class="revision-container">
+                    <h4 style="margin-bottom: 10px;">📋 Pizarra de Revisión (Prioridad Errores):</h4>
+                    <div id="lista-items"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+const DIAG_KEY = 'edu_exams_diagnostico_dic26';
+const COURSES = {
+    comu: { name: 'Comunicación', emoji: '📖', color: '#ff4757', examUrl: 'comunicacion_3grado.html' },
+    mate: { name: 'Matemática', emoji: '🔢', color: '#3742fa', examUrl: 'matematica_3grado.html' },
+    ciencia: { name: 'Ciencia y Tecnología', emoji: '🌿', color: '#27ae60', examUrl: 'ciencia_tecnologia_3grado.html' },
+    ps: { name: 'Personal Social', emoji: '🗺️', color: '#e67e22', examUrl: 'personal_social_3grado.html' }
+};
+
+let activeCourse = 'comu';
+let activeQuestions = [];
+let userAnswers = {};
+let dudas = {};
+let comodinUsado = false;
+let isExamFinished = false;
+let globalReportData = null;
+
+function readAllDiag() {
+    try { return JSON.parse(localStorage.getItem(DIAG_KEY) || '{}'); }
+    catch { return {}; }
+}
+
+function renderTabs() {
+    const allDiag = readAllDiag();
+    const wrap = document.getElementById('course-tabs');
+    wrap.innerHTML = Object.entries(COURSES).map(([key, info]) => {
+        const d = allDiag[key];
+        const pending = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
+        const badgeText = !d ? 'Sin rendir' : (pending > 0 ? `${pending} pend.` : 'Al día ✓');
+        const badgeCls = pending > 0 ? 'tab-count has-pending' : 'tab-count';
+        return `
+            <button type="button" role="tab" aria-selected="${key === activeCourse}" class="course-tab ${key === activeCourse ? 'active' : ''}" onclick="selectCourse('${key}')">
+                <span>${info.emoji} ${info.name}</span>
+                <span class="${badgeCls}">${badgeText}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+function buildSurgicalSet(diag, forcedIds) {
+    const selected = [];
+    const usedIds = new Set();
+    const bank = Array.isArray(diag.bancoCompleto) ? diag.bancoCompleto : [];
+
+    const pushUnique = (q, origin) => {
+        if (!q || usedIds.has(q.id) || selected.length >= 20) return;
+        usedIds.add(q.id);
+        selected.push({ ...q, _origin: origin, _origId: q.id, _idx: selected.length + 1 });
+    };
+
+    // Si llegan IDs específicos por URL (?ids=1,5,12), priorizarlos primero
+    if (forcedIds.length && bank.length) {
+        forcedIds.forEach(id => pushUnique(bank.find(q => q.id === id), 'error'));
+    }
+
+    // Nivel 1: Errores
+    (diag.errores || []).forEach(q => pushUnique(q, 'error'));
+    // Nivel 2: Dudas / Comodín 50/50
+    (diag.dudas || []).forEach(q => pushUnique(q, 'duda'));
+    // Nivel 3: Completar hasta 20 desde bloques débiles del banco completo
+    if (selected.length < 20 && bank.length) {
+        const bloques = diag.bloquesDebiles || {};
+        const sortedBank = [...bank].sort((a, b) => {
+            const pctA = bloques[a.block]?.pct ?? 100;
+            const pctB = bloques[b.block]?.pct ?? 100;
+            return pctA - pctB;
+        });
+        sortedBank.forEach(q => pushUnique(q, 'refuerzo'));
+    }
+
+    return selected;
+}
+
+function selectCourse(courseKey, forcedIds = []) {
+    activeCourse = COURSES[courseKey] ? courseKey : 'comu';
+    userAnswers = {};
+    dudas = {};
+    comodinUsado = false;
+    isExamFinished = false;
+    globalReportData = null;
+
+    const btn50 = document.getElementById('global-5050');
+    btn50.disabled = false;
+    btn50.innerText = '⚡ Usar Comodín 50/50 (1 vez)';
+    document.getElementById('progress-tracker-box').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('sticky-results-bar').classList.remove('visible');
+
+    renderTabs();
+
+    const info = COURSES[activeCourse];
+    const allDiag = readAllDiag();
+    const diag = allDiag[activeCourse];
+    const diagBanner = document.getElementById('diag-banner');
+    const emptyState = document.getElementById('empty-state');
+    const examArea = document.getElementById('exam-area');
+
+    if (!diag || !Array.isArray(diag.bancoCompleto) || diag.bancoCompleto.length === 0) {
+        diagBanner.style.display = 'none';
+        examArea.style.display = 'none';
+        emptyState.style.display = 'block';
+        emptyState.innerHTML = `
+            <h3>${info.emoji} Aún no has rendido el examen de ${info.name}</h3>
+            <p>Primero completa la evaluación de 40 preguntas para que podamos detectar automáticamente tus errores, dudas y bloques por reforzar.</p>
+            <a class="btn-go-exam" href="${info.examUrl}">🚀 Ir al Examen de ${info.name} (40 Preguntas)</a>
+        `;
+        return;
+    }
+
+    activeQuestions = buildSurgicalSet(diag, forcedIds);
+    const errCount = activeQuestions.filter(q => q._origin === 'error').length;
+    const dudaCount = activeQuestions.filter(q => q._origin === 'duda').length;
+    const refCount = activeQuestions.filter(q => q._origin === 'refuerzo').length;
+
+    diagBanner.style.display = 'block';
+    diagBanner.innerHTML = `<strong>${info.emoji} ${info.name}:</strong> Última nota: <strong>${diag.notaVigesimal}</strong> (${diag.fecha}) • Repaso armado con <strong>${errCount} error(es)</strong>, <strong>${dudaCount} duda(s)</strong> y <strong>${refCount} de refuerzo de bloques débiles</strong>.`;
+    emptyState.style.display = 'none';
+    examArea.style.display = 'block';
+
+    renderQuestions();
+    updateProgressTracker();
+}
+
+function renderQuestions() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    const groups = [
+        { id: 1, title: 'Bloque 1: Prioridad Errores y Dudas (Preg. 1–10)', items: activeQuestions.slice(0, 10) },
+        { id: 2, title: 'Bloque 2: Refuerzo de Bloques Débiles (Preg. 11–20)', items: activeQuestions.slice(10, 20) }
+    ];
+
+    groups.forEach(group => {
+        if (!group.items.length) return;
+        const banner = document.createElement('h2');
+        banner.className = 'block-banner';
+        banner.id = `block-banner-${group.id}`;
+        banner.innerText = group.title;
+        container.appendChild(banner);
+
+        group.items.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${q._idx}`;
+
+            const originMap = {
+                error: ['origin-error', '❌ Error previo'],
+                duda: ['origin-duda', '❓ Duda / 50-50'],
+                refuerzo: ['origin-refuerzo', '💪 Refuerzo de bloque débil']
+            };
+            const [oCls, oLbl] = originMap[q._origin];
+            const readingHTML = q.reading ? `<div class="reading-box">${q.reading}</div>` : '';
+            const svgHTML = q.svgInline ? `<div class="inline-svg-wrap">${q.svgInline}</div>` : '';
+
+            let inputHTML = '';
+            if (q.type === 'write') {
+                inputHTML = `<input type="text" class="write-input" id="write-${q._idx}" aria-label="Respuesta pregunta ${q._idx}" placeholder="Escribe aquí tu respuesta..." oninput="selectWrite(${q._idx}, this.value)">`;
+            } else {
+                inputHTML = `<div class="options" id="opts-${q._idx}">` +
+                    q.options.map((opt, idx) => `
+                        <label id="opt-label-${q._idx}-${idx}">
+                            <input type="radio" name="q${q._idx}" value="${idx}" onchange="selectChoice(${q._idx}, ${idx})">
+                            <span>${opt}</span>
+                        </label>
+                    `).join('') + `</div>`;
+            }
+
+            card.innerHTML = `
+                <span class="origin-tag ${oCls}">${oLbl} (Orig. #${q._origId})</span>
+                <fieldset class="q-fieldset">
+                    <div class="question-header">
+                        <legend class="question-title">${q._idx}. ${q.text}</legend>
+                        <button type="button" class="btn-duda" id="btn-duda-${q._idx}" aria-pressed="false" onclick="toggleDuda(${q._idx})">❓ Tengo Duda</button>
+                    </div>
+                    ${readingHTML}
+                    ${svgHTML}
+                    ${inputHTML}
+                </fieldset>
+                <div class="feedback" id="feedback-${q._idx}"></div>
+            `;
+            container.appendChild(card);
+        });
+    });
+}
+
+function selectChoice(idx, optIdx) {
+    userAnswers[idx] = optIdx;
+    document.getElementById(`card-${idx}`).classList.remove('incomplete');
+    updateProgressTracker();
+}
+
+function selectWrite(idx, val) {
+    if (val.trim() === '') delete userAnswers[idx];
+    else {
+        userAnswers[idx] = val;
+        document.getElementById(`card-${idx}`).classList.remove('incomplete');
+    }
+    updateProgressTracker();
+}
+
+function toggleDuda(idx) {
+    dudas[idx] = !dudas[idx];
+    const btn = document.getElementById(`btn-duda-${idx}`);
+    btn.setAttribute('aria-pressed', String(!!dudas[idx]));
+    btn.classList.toggle('active', !!dudas[idx]);
+    btn.innerHTML = dudas[idx] ? '❓ Marcada con Duda' : '❓ Tengo Duda';
+}
+
+function updateProgressTracker() {
+    const answered = Object.keys(userAnswers).length;
+    document.getElementById('count-answered').innerText = answered;
+    document.getElementById('count-pending').innerText = Math.max(0, activeQuestions.length - answered);
+    document.getElementById('progress-bar-fill').value = answered;
+}
+
+function usarCincuentaCincuentaGlobal() {
+    if (comodinUsado) return;
+    const input = prompt("Edward, escribe el número de pregunta (1-20) de opción múltiple donde quieres descartar 2 alternativas:");
+    const num = parseInt(input, 10);
+    const q = activeQuestions.find(item => item._idx === num);
+    if (!q || q.type === 'write') {
+        alert("Ingresa un número válido de opción múltiple (1-20).");
+        return;
+    }
+    [0, 1, 2, 3].filter(i => i !== q.answer).slice(0, 2).forEach(i => {
+        const lbl = document.getElementById(`opt-label-${q._idx}-${i}`);
+        if (lbl) lbl.classList.add('disabled-50');
+    });
+    comodinUsado = true;
+    const btn = document.getElementById('global-5050');
+    btn.disabled = true;
+    btn.innerText = `⚡ Comodín Usado (Preg. ${q._idx})`;
+}
+
+function normalizeText(str) {
+    return String(str).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[₂.?!,'"]/g, m => m === '₂' ? '2' : '').replace(/\s+/g, " ").trim();
+}
+
+function submitExam() {
+    let firstIncomplete = null, incompleteCount = 0;
+    activeQuestions.forEach(q => {
+        const card = document.getElementById(`card-${q._idx}`);
+        const val = userAnswers[q._idx];
+        const empty = (q.type === 'write') ? (!val || String(val).trim() === '') : (val === undefined);
+        if (empty) {
+            card.classList.add('incomplete');
+            incompleteCount++;
+            if (!firstIncomplete) firstIncomplete = card;
+        } else card.classList.remove('incomplete');
+    });
+
+    if (incompleteCount > 0) {
+        if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+        alert(`⚠️ Edward, te faltan ${incompleteCount} pregunta(s) por responder.`);
+        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+
+    let correctCount = 0;
+    const solvedOrigIds = new Set();
+    const errorList = [];
+    const okList = [];
+    const blockStats = {
+        1: { name: 'Prioridad Errores y Dudas', correct: 0, total: 0 },
+        2: { name: 'Refuerzo de Bloques Débiles', correct: 0, total: 0 }
+    };
+
+    activeQuestions.forEach(q => {
+        const grp = q._idx <= 10 ? 1 : 2;
+        blockStats[grp].total++;
+        const fb = document.getElementById(`feedback-${q._idx}`);
+        let isCorrect = false, givenDisplay = '', correctDisplay = '';
+
+        if (q.type === 'write') {
+            const cleanU = normalizeText(userAnswers[q._idx]);
+            const cleanC = normalizeText(q.correct);
+            isCorrect = (cleanU === cleanC) || (cleanC === 'co2' && cleanU.includes('dioxido de carbono')) || (cleanC === 'cusco' && cleanU === 'cuzco') || (cleanU.includes(cleanC) && cleanC.length >= 4);
+            givenDisplay = userAnswers[q._idx];
+            correctDisplay = q.correct;
+        } else {
+            isCorrect = userAnswers[q._idx] === q.answer;
+            givenDisplay = q.options[userAnswers[q._idx]];
+            correctDisplay = q.options[q.answer];
+        }
+
+        if (isCorrect) {
+            correctCount++;
+            blockStats[grp].correct++;
+            solvedOrigIds.add(q._origId);
+            fb.className = 'feedback correct';
+            fb.innerHTML = `<strong>✅ ¡Superada, Edward!</strong> ${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            okList.push({ q, givenDisplay });
+        } else {
+            fb.className = 'feedback incorrect';
+            fb.innerHTML = `<strong>❌ Seguir practicando.</strong> Correcta: <b>${correctDisplay}</b>.<br>${q.explanation}<br><span class="tip-badge">${q.tip}</span>`;
+            errorList.push({ q, givenDisplay, correctDisplay });
+        }
+    });
+
+    // Actualizar diagnóstico: eliminar de errores/dudas las ya superadas
+    const allDiag = readAllDiag();
+    if (allDiag[activeCourse]) {
+        allDiag[activeCourse].errores = (allDiag[activeCourse].errores || []).filter(item => !solvedOrigIds.has(item.id));
+        allDiag[activeCourse].dudas = (allDiag[activeCourse].dudas || []).filter(item => !solvedOrigIds.has(item.id));
+        localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+    }
+    renderTabs();
+
+    const score = Math.round((correctCount / activeQuestions.length) * 20);
+    document.getElementById('final-score').innerText = `${score} / 20`;
+    document.getElementById('score-msg').innerText = score >= 18
+        ? `🌟 ¡Excelente recuperación, Edward! Superaste tus errores en ${COURSES[activeCourse].name}. (${correctCount}/20 aciertos)`
+        : `👏 ¡Buen avance! Ya se descontaron las preguntas superadas de tu lista de errores. (${correctCount}/20 aciertos)`;
+
+    document.getElementById('topic-summary').innerHTML = Object.entries(blockStats).map(([b, st]) => {
+        const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+        const cls = pct >= 80 ? 'tag-perfect' : (pct >= 60 ? 'tag-review' : 'tag-danger');
+        const txt = pct >= 80 ? 'Dominado' : (pct >= 60 ? 'Repasar' : 'Refuerzo urgente');
+        return `<div class="topic-stat-card"><strong>Bloque ${b}: ${st.name}</strong><div>${st.correct} / ${st.total} (${pct}%)</div><span class="topic-stat-tag ${cls}">${txt}</span></div>`;
+    }).join('');
+
+    let revHtml = '';
+    errorList.forEach(e => {
+        revHtml += `<div class="item-revision" style="border-left-color:#e74c3c; background:#fff5f5;"><p><strong>❌ Preg. ${e.q._idx}:</strong> ${e.q.text}</p><p>Tu respuesta: <em>${e.givenDisplay}</em> | Correcta: <strong style="color:#1e8449;">${e.correctDisplay}</strong></p><p style="color:#1e8449; font-weight:bold;">${e.q.tip}</p></div>`;
+    });
+    okList.forEach(o => {
+        revHtml += `<div class="item-revision" style="border-left-color:#2ecc71;"><p><strong>✅ Preg. ${o.q._idx}:</strong> ${o.q.text}</p><p>Superada: <strong>${o.givenDisplay}</strong></p></div>`;
+    });
+    document.getElementById('lista-items').innerHTML = revHtml;
+
+    document.getElementById('sticky-score-badge').innerText = `${score} / 20`;
+    document.getElementById('sticky-correct-txt').innerText = `${correctCount}/20 aciertos`;
+
+    globalReportData = {
+        curso: COURSES[activeCourse].name,
+        nota: `${score} / 20`,
+        aciertos: `${correctCount} / ${activeQuestions.length}`,
+        superadas: solvedOrigIds.size,
+        errores: errorList
+    };
+
+    isExamFinished = true;
+    document.getElementById('progress-tracker-box').style.display = 'none';
+    const resultsCard = document.getElementById('results');
+    resultsCard.style.display = 'block';
+    resultsCard.scrollIntoView({ behavior: 'smooth' });
+}
+
+function generarTextoReporte() {
+    if (!globalReportData) return '';
+    const d = globalReportData;
+    let txt = `🎯 *REPASO QUIRÚRGICO: ${d.curso.toUpperCase()} (IV BIMESTRE)*\n`;
+    txt += `👤 Edward Diaz | 🏆 Nota: *${d.nota}* (${d.aciertos})\n`;
+    txt += `✅ Preguntas superadas y descontadas: ${d.superadas}\n`;
+    if (d.errores.length) {
+        txt += `\n📌 *Aún por reforzar (${d.errores.length}):*\n`;
+        d.errores.forEach((e, i) => {
+            txt += `${i + 1}. ${e.q.text.substring(0, 75)}... | Correcta: "${e.correctDisplay}"\n`;
+        });
+    } else txt += `\n🌟 ¡Todas las preguntas del repaso fueron dominadas!\n`;
+    return txt;
+}
+
+function compartirEvaluacion() {
+    const texto = generarTextoReporte();
+    const ua = navigator.userAgent || '';
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (esMovil && navigator.share) {
+        navigator.share({ title: `Repaso Quirúrgico ${COURSES[activeCourse].name}`, text: texto }).catch(() => {});
+    } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
+        window.open('https://chat.google.com/', '_blank');
+        setTimeout(() => alert("💬 ¡Reporte copiado! Pega el mensaje en Google Chat para Papá."), 120);
+    }
+}
+
+function subirAlResumen() {
+    document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' });
+}
+
+window.addEventListener('scroll', () => {
+    if (!isExamFinished) {
+        let active = '📚 Bloque 1: Prioridad Errores y Dudas (1–10)';
+        const b2 = document.getElementById('block-banner-2');
+        if (b2 && b2.getBoundingClientRect().top <= 180) active = '📚 Bloque 2: Refuerzo de Bloques Débiles (11–20)';
+        document.getElementById('tracker-block-name').innerText = active;
+        document.getElementById('sticky-results-bar').classList.remove('visible');
+    } else {
+        const qc = document.getElementById('quiz-container');
+        document.getElementById('sticky-results-bar').classList.toggle('visible', !!qc && qc.getBoundingClientRect().bottom > 120);
+    }
+});
+
+window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    const cursoParam = params.get('curso') || 'comu';
+    const idsParam = (params.get('ids') || '').split(',').map(x => parseInt(x.trim(), 10)).filter(n => !isNaN(n));
+    selectCourse(cursoParam, idsParam);
+};
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}); });
+}
+</script>
+</body>
+</html>
