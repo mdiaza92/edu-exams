@@ -3,11 +3,11 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './repaso_quirurgico.html',
   './Dic26/comunicacion_3grado.html',
   './Dic26/matematica_3grado.html',
   './Dic26/ciencia_tecnologia_3grado.html',
-  './Dic26/personal_social_3grado.html',
-  './Dic26/repaso_quirurgico.html'
+  './Dic26/personal_social_3grado.html'
 ];
 
 self.addEventListener('install', (event) => {

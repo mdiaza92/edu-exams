@@ -357,10 +357,10 @@
                 <span class="day-month">20 Preg.</span>
             </div>
             <div class="content-box">
-                <h3>🎯 Repaso Inteligente Automático (20 Preguntas)</h3>
-                <p style="font-size: 0.9em; color: #57606f;">Arma un repaso personalizado priorizando tus errores, dudas y bloques más débiles de cada curso.</p>
+                <h3>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h3>
+                <p style="font-size: 0.9em; color: #57606f;">Arma un repaso personalizado priorizando tus errores, dudas y bloques más débiles de cualquier evaluación.</p>
                 <div id="repaso-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin:2px 0;"></div>
-                <a href="Dic26/repaso_quirurgico.html" class="btn-refuerzo">
+                <a href="repaso_quirurgico.html" class="btn-refuerzo">
                     <span>⚡ Abrir Repaso Quirúrgico Automático</span>
                     <span>➔</span>
                 </a>
@@ -394,14 +394,12 @@
     (function renderRepasoBadges() {
         const container = document.getElementById('repaso-badges');
         if (!container) return;
-        const labels = { comu: '📖 Comu', mate: '🔢 Mate', ciencia: '🌿 Ciencia', ps: '🗺️ P. Social' };
         let diag = {};
-        try { diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_dic26') || '{}'); } catch (e) {}
-        const pendingItems = Object.entries(labels).map(([k, lbl]) => {
-            const d = diag[k];
-            const cnt = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
-            if (!d || cnt === 0) return null;
-            return `<a href="Dic26/repaso_quirurgico.html?curso=${k}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${lbl}: ${cnt} pend.</a>`;
+        try { diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}'); } catch (e) {}
+        const pendingItems = Object.entries(diag).map(([examId, d]) => {
+            const cnt = (d.errores?.length || 0) + (d.dudas?.length || 0);
+            if (cnt === 0) return null;
+            return `<a href="repaso_quirurgico.html?exam=${examId}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${d.materia || examId}: ${cnt} pend.</a>`;
         }).filter(Boolean);
         container.innerHTML = pendingItems.length
             ? pendingItems.join('')
