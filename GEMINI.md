@@ -15,3 +15,4 @@ Consulta `.agent/rules/edu-exams-standards.md` para el detalle completo:
 - Barra sticky de progreso con bloque activo, contador, comodín 50/50 único, botón `❓ Tengo Duda` y `localStorage` por examen.
 - Validación `.incomplete` con vibración y scroll suave; diagnóstico por bloques (`Dominado >= 80%`, `Repasar >= 60%`, `Refuerzo urgente < 60%`).
 - Pizarra didáctica + `Tip/Atajo` por pregunta (priorizando errores), barra sticky post-evaluación y `compartirEvaluacion()` (Google Chat en PC / `navigator.share` en móvil).
+- **Quality Gate E2E obligatorio antes de `git push`:** seguir `.agent/workflows/qa-y-deploy.md` usando `chrome-devtools` MCP sobre un servidor HTTP local temporal (`python -m http.server 8080`), exigiendo `0` errores de consola, `0` `404` y simulación E2E completa (`20 / 20`, `localStorage`, reporte y móvil `390×844`).
