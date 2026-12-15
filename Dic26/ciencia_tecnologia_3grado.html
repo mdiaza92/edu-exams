@@ -479,7 +479,6 @@
     </div>
     <div class="sticky-actions">
         <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación</button>
-        <button type="button" class="sticky-btn-up" onclick="reiniciarExamenEnBlanco()">🔄 Reiniciar Examen en Blanco</button>
         <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Ver Resumen</button>
     </div>
 </div>
@@ -487,7 +486,6 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación del examen">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <button type="button" class="nav-btn" onclick="reiniciarExamenEnBlanco()">🔄 Reiniciar Examen en Blanco</button>
         <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">📅 Miércoles 16 Dic 2026</div>
     </nav>
@@ -1213,14 +1211,66 @@ function usarCincuentaCincuentaGlobal() {
     saveState();
 }
 
-function saveState(completed = false) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId, completed }));
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId }));
 }
 
-function reiniciarExamenEnBlanco() {
-    if (!confirm("¿Seguro que deseas reiniciar el examen en blanco? Se borrarán las respuestas de este intento (tu historial de Repaso Quirúrgico se mantiene).")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
+let repasoReminderTimer = null;
+
+function showRepasoModal(examId, pendingCount) {
+    if (pendingCount <= 0) return;
+    let modal = document.getElementById('repaso-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'repaso-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+        <div style="background:#fff;border:4px solid #16a085;border-radius:22px;max-width:440px;width:100%;padding:24px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.28);">
+            <div style="font-size:2.6em;margin-bottom:6px;">🎯</div>
+            <h3 style="color:#0e6655;margin-bottom:8px;font-size:1.25em;">¡Hola Edward! Tienes un Repaso Quirúrgico pendiente</h3>
+            <p style="color:#57606f;font-size:0.95em;margin-bottom:18px;line-height:1.45;">Detectamos <strong>${pendingCount} pregunta(s)</strong> por reforzar en Ciencia y Tecnología. ¡Practica tu repaso automático de 20 preguntas!</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <a href="../repaso_quirurgico.html?exam=${examId}" style="text-decoration:none;background:#16a085;color:#fff;padding:12px 18px;border-radius:14px;font-weight:bold;box-shadow:0 4px #0e6655;">🚀 Hacer mi Repaso Ahora</a>
+                <button type="button" onclick="posponerRepaso('${examId}', ${pendingCount})" style="background:#fff8e1;color:#b75a00;border:2px solid #f39c12;padding:10px 16px;border-radius:14px;font-weight:bold;font-family:inherit;cursor:pointer;">⏰ Recordármelo en un rato</button>
+            </div>
+        </div>
+    `;
+}
+
+function showRepasoToast(examId, pendingCount) {
+    let toast = document.getElementById('repaso-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'repaso-toast';
+        toast.style.cssText = 'position:fixed;bottom:74px;right:16px;background:#0e6655;color:#fff;border:2px solid #1abc9c;border-radius:14px;padding:12px 16px;max-width:320px;z-index:9998;box-shadow:0 8px 20px rgba(0,0,0,0.24);font-size:0.88em;';
+        document.body.appendChild(toast);
+    }
+    toast.style.display = 'block';
+    toast.innerHTML = `<div><strong>🎯 Edward, tienes pendiente tu Repaso Quirúrgico (20 preguntas)</strong></div><div style="margin-top:8px;display:flex;gap:8px;"><a href="../repaso_quirurgico.html?exam=${examId}" style="background:#1abc9c;color:#0e3b32;text-decoration:none;padding:5px 10px;border-radius:8px;font-weight:bold;">🚀 Ir ahora</a><button type="button" onclick="this.closest('#repaso-toast').style.display='none'" style="background:transparent;color:#fff;border:1px solid #fff;padding:4px 8px;border-radius:8px;cursor:pointer;font-family:inherit;">Cerrar</button></div>`;
+}
+
+function posponerRepaso(examId, pendingCount) {
+    const modal = document.getElementById('repaso-modal');
+    if (modal) modal.style.display = 'none';
+    showRepasoToast(examId, pendingCount);
+    const sendNativeNotif = () => {
+        if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification('🎯 Repaso Quirúrgico pendiente', { body: `Edward, tienes ${pendingCount} pregunta(s) por reforzar (20 preguntas).` }); } catch (e) {}
+        }
+    };
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(sendNativeNotif).catch(() => {});
+    } else {
+        sendNativeNotif();
+    }
+    if (!repasoReminderTimer) {
+        repasoReminderTimer = setInterval(() => showRepasoToast(examId, pendingCount), 300000);
+    }
 }
 
 function renderPendingRepasoAlert() {
@@ -1457,8 +1507,12 @@ function submitExam() {
         localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
     } catch (e) { console.error('Error guardando diagnóstico:', e); }
 
-    saveState(true);
+    localStorage.removeItem(STORAGE_KEY);
     isExamFinished = true;
+    const pendingNow = errorList.length + Object.keys(dudas).filter(k => dudas[k]).length;
+    if (pendingNow > 0) {
+        setTimeout(() => showRepasoModal('dic26_ciencia', pendingNow), 3000);
+    }
     document.getElementById('progress-tracker-box').style.display = 'none';
     const resultsCard = document.getElementById('results');
     resultsCard.style.display = 'block';

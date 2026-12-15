@@ -443,7 +443,6 @@
     </div>
     <div>
         <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación con Papá</button>
-        <button type="button" class="sticky-btn-up" onclick="reiniciarRepasoEnBlanco()">🔄 Reiniciar Repaso en Blanco</button>
         <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Resumen</button>
     </div>
 </div>
@@ -451,7 +450,6 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación principal">
         <a href="index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <button type="button" class="nav-btn" onclick="reiniciarRepasoEnBlanco()">🔄 Reiniciar Repaso en Blanco</button>
         <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">🎯 Repaso Universal</div>
     </nav>
@@ -522,11 +520,6 @@ let dudas = {};
 let comodinUsado = false;
 let isExamFinished = false;
 let globalReportData = null;
-
-function reiniciarRepasoEnBlanco() {
-    if (!confirm('¿Seguro que deseas reiniciar este repaso de 20 preguntas en blanco?')) return;
-    location.reload();
-}
 
 async function fetchBankFromOrigin(examId, forcedIds = []) {
     const meta = EXAM_REGISTRY[examId];

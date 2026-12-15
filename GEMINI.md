@@ -12,8 +12,8 @@ Portal PWA offline-first con evaluaciones bimestrales interactivas para Edward (
 ## Reglas clave
 Consulta `.agent/rules/edu-exams-standards.md` para el detalle completo:
 - **4 bloques × 10 preguntas = 40 preguntas** (nota vigesimal `Math.round((aciertos / 40) * 20)`).
-- Barra sticky de progreso con bloque activo, contador, comodín 50/50 único, botón `❓ Tengo Duda`, `localStorage` por examen (reinicio automático al reabrir tras calificar + botón `🔄 Reiniciar Examen en Blanco`).
+- Barra sticky de progreso con bloque activo, contador, comodín 50/50 único, botón `❓ Tengo Duda`, `localStorage` por examen (limpieza automática del intento al calificar, sin botones visibles de reinicio manual).
 - Validación `.incomplete` con vibración y scroll suave; diagnóstico por bloques (`Dominado >= 80%`, `Repasar >= 60%`, `Refuerzo urgente < 60%`).
 - Pizarra didáctica + `Tip/Atajo` por pregunta (priorizando errores), barra sticky post-evaluación y `compartirEvaluacion()` (Google Chat en PC / `navigator.share` en móvil).
 - **Quality Gate E2E obligatorio antes de `git push`:** seguir `.agent/workflows/qa-y-deploy.md` usando `chrome-devtools` MCP sobre un servidor HTTP local temporal (`python -m http.server 8080`), exigiendo `0` errores de consola, `0` `404` y simulación E2E completa (`20 / 20`, `localStorage`, reporte y móvil `390×844`).
-- **Repaso Quirúrgico Automático (20 Preguntas) en Todos los Exámenes Nuevos:** cada examen define un `EXAM_ID` único (`<mes><año>_<materia>`), guarda su diagnóstico en `localStorage` bajo `edu_exams_diagnostico_global[EXAM_ID]` sin alterar `📲 Compartir Evaluación con Papá`, y enlaza al repaso universal en `../repaso_quirurgico.html?exam=<EXAM_ID>`.
+- **Repaso Quirúrgico Automático (20 Preguntas) en Todos los Exámenes Nuevos:** cada examen define un `EXAM_ID` único (`<mes><año>_<materia>`), guarda su diagnóstico en `localStorage` bajo `edu_exams_diagnostico_global[EXAM_ID]` sin alterar `📲 Compartir Evaluación con Papá`, enlaza a `../repaso_quirurgico.html?exam=<EXAM_ID>` y muestra aviso mediante modal (`#repaso-modal`) + notificación/toast con recordatorio cada 5 minutos.
