@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#e67e22">
     <link rel="manifest" href="../manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%97%BA%EF%B8%8F%3C/text%3E%3C/svg%3E">
@@ -27,7 +27,7 @@
             background-color: var(--bg-color);
             padding: 15px;
             color: var(--text);
-            padding-bottom: 85px;
+            padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
         }
 
         .container {
@@ -83,7 +83,7 @@
 
         .progress-tracker-box {
             position: sticky;
-            top: 8px;
+            top: calc(8px + env(safe-area-inset-top, 0px));
             z-index: 90;
             background: #ffffff;
             border: 3px solid var(--primary);
@@ -428,7 +428,7 @@
             right: 0;
             background: #4e2a0c;
             color: white;
-            padding: 10px 20px;
+            padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
             display: none;
             justify-content: space-between;
             align-items: center;
@@ -465,6 +465,11 @@
         @media (prefers-reduced-motion: reduce) {
             .incomplete { animation: none; }
             * { transition: none !important; scroll-behavior: auto !important; }
+        }
+    
+        .nav-btn, .powerup-btn, .btn-duda, .btn-main-share, .sticky-btn-share, .sticky-btn-up, .options label, .submit-btn {
+            touch-action: manipulation;
+            min-height: 48px;
         }
     </style>
 </head>
@@ -1188,6 +1193,13 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId, savedAt: Date.now(), expiresAt: Date.now() + TTL_MS }));
 }
 
+const EXAM_DATE = '2026-12-17';
+function isExamExpired(examDate) {
+    if (!examDate) return false;
+    const endTs = new Date(examDate + 'T23:59:59').getTime();
+    return !isNaN(endTs) && Date.now() > endTs;
+}
+
 let repasoReminderTimer = null;
 
 function showRepasoModal(examId, errItems) {
@@ -1199,7 +1211,7 @@ function showRepasoModal(examId, errItems) {
         modal.id = 'repaso-modal';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
         document.body.appendChild(modal);
     }
     const listHtml = errItems.slice(0, 5).map(e => `<li style="margin:4px 0;"><strong>P.${e.id}</strong> (${e.bloqueNombre}): ${e.pregunta.substring(0, 62)}...</li>`).join('');
@@ -1251,12 +1263,13 @@ function renderPendingRepasoAlert() {
         const allDiag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}');
         let changed = false;
         for (const k of Object.keys(allDiag)) {
-            if (allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) {
+            if ((allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) || isExamExpired(allDiag[k]?.examDate)) {
                 delete allDiag[k];
                 changed = true;
             }
         }
         if (changed) localStorage.setItem('edu_exams_diagnostico_global', JSON.stringify(allDiag));
+        if (isExamExpired(EXAM_DATE)) return;
         const d = allDiag.dic26_ps;
         const cnt = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
         if (cnt > 0) {
@@ -1477,6 +1490,7 @@ function submitExam() {
         }
         allDiag[EXAM_ID] = {
             examId: EXAM_ID,
+            examDate: EXAM_DATE,
             titulo: 'Personal Social — IV Bimestre',
             materia: 'Personal Social',
             periodo: 'IV Bimestre • Dic 2026',
@@ -1500,7 +1514,7 @@ function submitExam() {
     localStorage.removeItem(STORAGE_KEY);
     isExamFinished = true;
     const margenPct = (errorList.length / questions.length) * 100;
-    if (margenPct >= 1) {
+    if (margenPct >= 1 && !isExamExpired(EXAM_DATE)) {
         showRepasoModal('dic26_ps', errorList);
     }
     document.getElementById('progress-tracker-box').style.display = 'none';
@@ -1592,6 +1606,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.onload = renderQuiz;
 if ('serviceWorker' in navigator) {
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        if (typeof hasExamProgress === 'function' && hasExamProgress() && !isExamFinished) return;
+        swRefreshing = true;
+        location.reload();
+    });
     window.addEventListener('load', () => { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}); });
 }
 </script>

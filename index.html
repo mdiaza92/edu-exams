@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#4a69bd">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
@@ -29,7 +29,7 @@
         body {
             font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
             background-color: var(--bg-color);
-            padding: 20px;
+            padding: calc(20px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
             color: #2f3542;
         }
 
@@ -263,6 +263,22 @@
                 width: 100%;
             }
         }
+        .btn-exam, .btn-refuerzo, .history-btn {
+            touch-action: manipulation;
+            min-height: 48px;
+        }
+        .badge-rendido {
+            display: inline-block;
+            background: #eafaf1;
+            color: #1e8449;
+            border: 1px solid #2ecc71;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78em;
+            font-weight: bold;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -284,7 +300,7 @@
 
     <div class="timeline">
         <!-- DICIEMBRE 2026: COMUNICACIÓN -->
-        <div class="day-card border-comu">
+        <div class="day-card border-comu" data-exam-date="2026-12-14">
             <div class="date-box bg-comu">
                 <span class="day-name">IV Bim</span>
                 <span class="day-number">📖</span>
@@ -301,7 +317,7 @@
         </div>
 
         <!-- DICIEMBRE 2026: MATEMÁTICA -->
-        <div class="day-card border-mate">
+        <div class="day-card border-mate" data-exam-date="2026-12-15">
             <div class="date-box bg-mate">
                 <span class="day-name">IV Bim</span>
                 <span class="day-number">🔢</span>
@@ -318,7 +334,7 @@
         </div>
 
         <!-- MIÉRCOLES 16 DE DICIEMBRE: CIENCIA Y TECNOLOGÍA -->
-        <div class="day-card border-ciencia">
+        <div class="day-card border-ciencia" data-exam-date="2026-12-16">
             <div class="date-box bg-ciencia">
                 <span class="day-name">Miércoles</span>
                 <span class="day-number">16</span>
@@ -335,7 +351,7 @@
         </div>
 
         <!-- JUEVES 17 DE DICIEMBRE: PERSONAL SOCIAL -->
-        <div class="day-card border-personal">
+        <div class="day-card border-personal" data-exam-date="2026-12-17">
             <div class="date-box bg-personal">
                 <span class="day-name">Jueves</span>
                 <span class="day-number">17</span>
@@ -367,10 +383,6 @@
                         <span>⚡ Abrir Repaso Quirúrgico Automático</span>
                         <span>➔</span>
                     </a>
-                    <a href="repaso_quirurgico.html?exam=dic26_comu&amp;ids=3,12,27,30,34" class="btn-refuerzo" style="background:#fff5f5; color:#c0392b; border-color:#ff4757;">
-                        <span>🎯 Repaso Comunicación Edward (Preg. 3, 12, 27, 30, 34 + 15 de refuerzo)</span>
-                        <span>➔</span>
-                    </a>
                 </div>
             </div>
         </div>
@@ -399,6 +411,33 @@
 </div>
 
 <script>
+    const EXAM_DATES = {
+        dic26_comu: '2026-12-14',
+        dic26_mate: '2026-12-15',
+        dic26_ciencia: '2026-12-16',
+        dic26_ps: '2026-12-17'
+    };
+
+    function isExamExpired(examDate) {
+        if (!examDate) return false;
+        const endTs = new Date(examDate + 'T23:59:59').getTime();
+        return !isNaN(endTs) && Date.now() > endTs;
+    }
+
+    (function markExpiredExamCards() {
+        document.querySelectorAll('.day-card[data-exam-date]').forEach(card => {
+            if (isExamExpired(card.dataset.examDate)) {
+                const title = card.querySelector('.content-box h3');
+                if (title && !title.querySelector('.badge-rendido')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-rendido';
+                    badge.textContent = '✅ Examen rendido';
+                    title.appendChild(badge);
+                }
+            }
+        });
+    })();
+
     (function renderRepasoBadges() {
         const container = document.getElementById('repaso-badges');
         const alertBanner = document.getElementById('repaso-alert-banner');
@@ -407,7 +446,8 @@
             diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}');
             let changed = false;
             for (const k of Object.keys(diag)) {
-                if (diag[k]?.expiresAt && Date.now() > diag[k].expiresAt) {
+                const expDate = diag[k]?.examDate || EXAM_DATES[k];
+                if ((diag[k]?.expiresAt && Date.now() > diag[k].expiresAt) || isExamExpired(expDate)) {
                     delete diag[k];
                     changed = true;
                 }
@@ -462,7 +502,7 @@
             modal.id = 'repaso-modal';
             modal.setAttribute('role', 'dialog');
             modal.setAttribute('aria-modal', 'true');
-            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
             document.body.appendChild(modal);
         }
         modal.style.display = 'flex';
@@ -486,7 +526,7 @@
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'repaso-toast';
-            toast.style.cssText = 'position:fixed;bottom:18px;right:18px;background:#0e6655;color:#fff;border:2px solid #1abc9c;border-radius:14px;padding:12px 16px;max-width:320px;z-index:9998;box-shadow:0 8px 20px rgba(0,0,0,0.24);font-size:0.88em;';
+            toast.style.cssText = 'position:fixed;bottom:calc(18px + env(safe-area-inset-bottom, 0px));right:calc(18px + env(safe-area-inset-right, 0px));background:#0e6655;color:#fff;border:2px solid #1abc9c;border-radius:14px;padding:12px 16px;max-width:320px;z-index:9998;box-shadow:0 8px 20px rgba(0,0,0,0.24);font-size:0.88em;';
             document.body.appendChild(toast);
         }
         toast.style.display = 'block';
@@ -513,6 +553,12 @@
     }
 
     if ('serviceWorker' in navigator) {
+        let swRefreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (swRefreshing) return;
+            swRefreshing = true;
+            location.reload();
+        });
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js').catch(() => {});
         });

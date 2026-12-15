@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#16a085">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
@@ -23,9 +23,7 @@
         body {
             font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
             background-color: var(--bg-color);
-            padding: 15px;
-            color: var(--text);
-            padding-bottom: 85px;
+            padding: calc(15px + env(safe-area-inset-top, 0px)) calc(15px + env(safe-area-inset-right, 0px)) calc(85px + env(safe-area-inset-bottom, 0px)) calc(15px + env(safe-area-inset-left, 0px));
         }
 
         .container {
@@ -156,7 +154,7 @@
 
         .progress-tracker-box {
             position: sticky;
-            top: 8px;
+            top: calc(8px + env(safe-area-inset-top, 0px));
             z-index: 90;
             background: #ffffff;
             border: 3px solid var(--primary);
@@ -409,7 +407,7 @@
             right: 0;
             background: #0e3b32;
             color: #ffffff;
-            padding: 10px 20px;
+            padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
             display: none;
             justify-content: space-between;
             align-items: center;
@@ -429,6 +427,10 @@
         @media (prefers-reduced-motion: reduce) {
             .incomplete { animation: none; }
             * { transition: none !important; scroll-behavior: auto !important; }
+        }
+        .nav-btn, .exam-chip, .powerup-btn, .btn-duda, .btn-main-share, .sticky-btn-share, .sticky-btn-up, .options label, .submit-btn, .btn-go-exam {
+            touch-action: manipulation;
+            min-height: 48px;
         }
     </style>
 </head>
@@ -507,12 +509,18 @@
 const DIAG_KEY = 'edu_exams_diagnostico_global';
 const TTL_MS = 3 * 60 * 60 * 1000;
 const EXAM_REGISTRY = {
-    dic26_comu: { examId: 'dic26_comu', titulo: 'Comunicación — IV Bimestre', materia: 'Comunicación', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/comunicacion_3grado.html', colorPrimary: '#ff4757' },
-    dic26_mate: { examId: 'dic26_mate', titulo: 'Matemática — IV Bimestre', materia: 'Matemática', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/matematica_3grado.html', colorPrimary: '#3742fa' },
-    dic26_ciencia: { examId: 'dic26_ciencia', titulo: 'Ciencia y Tecnología — IV Bimestre', materia: 'Ciencia y Tecnología', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/ciencia_tecnologia_3grado.html', colorPrimary: '#27ae60' },
-    dic26_ps: { examId: 'dic26_ps', titulo: 'Personal Social — IV Bimestre', materia: 'Personal Social', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/personal_social_3grado.html', colorPrimary: '#e67e22' }
+    dic26_comu: { examId: 'dic26_comu', examDate: '2026-12-14', titulo: 'Comunicación — IV Bimestre', materia: 'Comunicación', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/comunicacion_3grado.html', colorPrimary: '#ff4757' },
+    dic26_mate: { examId: 'dic26_mate', examDate: '2026-12-15', titulo: 'Matemática — IV Bimestre', materia: 'Matemática', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/matematica_3grado.html', colorPrimary: '#3742fa' },
+    dic26_ciencia: { examId: 'dic26_ciencia', examDate: '2026-12-16', titulo: 'Ciencia y Tecnología — IV Bimestre', materia: 'Ciencia y Tecnología', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/ciencia_tecnologia_3grado.html', colorPrimary: '#27ae60' },
+    dic26_ps: { examId: 'dic26_ps', examDate: '2026-12-17', titulo: 'Personal Social — IV Bimestre', materia: 'Personal Social', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/personal_social_3grado.html', colorPrimary: '#e67e22' }
 };
 const EDWARD_COMU_PRESET_URL = 'repaso_quirurgico.html?exam=dic26_comu&ids=3,12,27,30,34';
+
+function isExamExpired(examDate) {
+    if (!examDate) return false;
+    const endTs = new Date(examDate + 'T23:59:59').getTime();
+    return !isNaN(endTs) && Date.now() > endTs;
+}
 
 let activeExamId = null;
 let activeQuestions = [];
@@ -575,7 +583,8 @@ function readAllDiag() {
         const allDiag = JSON.parse(localStorage.getItem(DIAG_KEY) || '{}');
         let changed = false;
         for (const k of Object.keys(allDiag)) {
-            if (allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) {
+            const regDate = allDiag[k]?.examDate || EXAM_REGISTRY[k]?.examDate;
+            if ((allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) || isExamExpired(regDate)) {
                 delete allDiag[k];
                 changed = true;
             }
@@ -600,7 +609,7 @@ function renderChips(allDiag) {
             </button>
         `;
     }).join('');
-    const presetHtml = `<a href="${EDWARD_COMU_PRESET_URL}" class="exam-chip" style="text-decoration:none; border-color:#ff4757; color:#c0392b; background:#fff5f5;">📖 Repaso Comunicación Edward (3,12,27,30,34)</a>`;
+    const presetHtml = isExamExpired(EXAM_REGISTRY.dic26_comu.examDate) ? '' : `<a href="${EDWARD_COMU_PRESET_URL}" class="exam-chip" style="text-decoration:none; border-color:#ff4757; color:#c0392b; background:#fff5f5;">📖 Repaso Comunicación Edward (3,12,27,30,34)</a>`;
     wrap.innerHTML = chipsHtml + presetHtml;
 }
 
@@ -645,12 +654,13 @@ async function selectExam(examId, forcedIds = []) {
         diagBanner.style.display = 'none';
         examArea.style.display = 'none';
         emptyState.style.display = 'block';
+        const extraPreset = isExamExpired(EXAM_REGISTRY.dic26_comu.examDate) ? '' : `<a class="btn-go-exam" style="background:#ff4757; box-shadow:0 4px #c0392b;" href="${EDWARD_COMU_PRESET_URL}">🎯 Repaso Comunicación Edward (Preg. 3,12,27,30,34)</a>`;
         emptyState.innerHTML = `
-            <h3>📚 Aún no tienes exámenes rendidos en este dispositivo</h3>
-            <p>Rinde primero una evaluación de 40 preguntas o abre directamente tu Repaso Quirúrgico de Comunicación (14/12/2026).</p>
+            <h3>📚 No tienes repasos quirúrgicos pendientes</h3>
+            <p>¡Excelente! Rinde una evaluación vigente o consulta cualquier examen desde la agenda principal.</p>
             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                 <a class="btn-go-exam" href="index.html">⬅ Ir a la Agenda de Exámenes</a>
-                <a class="btn-go-exam" style="background:#ff4757; box-shadow:0 4px #c0392b;" href="${EDWARD_COMU_PRESET_URL}">🎯 Repaso Comunicación Edward (Preg. 3,12,27,30,34)</a>
+                ${extraPreset}
             </div>
         `;
         return;
@@ -951,7 +961,7 @@ function showRepasoRoundModal(rondaNum, pct, errItems) {
         modal.id = 'repaso-modal';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
         document.body.appendChild(modal);
     }
     const listHtml = errItems.slice(0, 5).map(e => `<li style="margin:4px 0;"><strong>P.${e.id}</strong> (${e.blockName || 'Repaso'}): ${(e.text || '').substring(0, 62)}...</li>`).join('');
@@ -979,7 +989,7 @@ function showVictoryModal() {
         modal.id = 'repaso-modal';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
         document.body.appendChild(modal);
     }
     modal.style.display = 'flex';
@@ -1103,6 +1113,13 @@ window.onload = () => {
 };
 
 if ('serviceWorker' in navigator) {
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        if (typeof hasExamProgress === 'function' && hasExamProgress() && !isExamFinished) return;
+        swRefreshing = true;
+        location.reload();
+    });
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}); });
 }
 </script>
