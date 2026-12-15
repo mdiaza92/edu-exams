@@ -479,6 +479,7 @@
     </div>
     <div class="sticky-actions">
         <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación</button>
+        <button type="button" class="sticky-btn-up" onclick="reiniciarExamenEnBlanco()">🔄 Reiniciar Examen en Blanco</button>
         <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Ver Resumen</button>
     </div>
 </div>
@@ -486,6 +487,7 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación del examen">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
+        <button type="button" class="nav-btn" onclick="reiniciarExamenEnBlanco()">🔄 Reiniciar Examen en Blanco</button>
         <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">📅 Miércoles 16 Dic 2026</div>
     </nav>
@@ -494,6 +496,7 @@
         <h1>🌿 Evaluación 360° de Ciencia y Tecnología</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • El Suelo, La Materia y sus Cambios, Sistema Solar, La Tierra y Energía Eléctrica</p>
     </header>
+    <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
 
     <main id="main-content">
         <div id="progress-tracker-box" class="progress-tracker-box" aria-live="polite">
@@ -524,15 +527,15 @@
             <div class="score-display" id="final-score">-- / 20</div>
             <p id="score-msg" style="font-size: 1.08em; font-weight: bold; margin-bottom: 18px;"></p>
 
-            <h3 style="color: var(--primary-dark); text-align: left; margin-bottom: 8px;">📊 Diagnóstico Científico por Bloques:</h3>
-            <div class="topic-summary-grid" id="topic-summary"></div>
-
-            <div class="share-actions">
-                <h4 style="color: var(--primary-dark); margin-bottom: 6px;">📲 Comparte tus resultados con Papá:</h4>
+            <div class="share-actions" style="margin-top:0; margin-bottom:18px;">
+                <h4 style="color: var(--primary-dark); margin-bottom: 6px;">📲 Comparte tus resultados o practica tus errores:</h4>
                 <p style="color: #57606f; font-size: 0.92em; margin-bottom: 12px;">En laptop copia el reporte y abre Google Chat; en tablet o celular abre el menú nativo para compartir.</p>
                 <button type="button" class="btn-main-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación con Papá</button>
                 <a href="../repaso_quirurgico.html?exam=dic26_ciencia" style="display:inline-block; margin:10px 6px 0; background:#27ae60; color:#fff; text-decoration:none; padding:12px 22px; border-radius:14px; font-weight:bold; box-shadow:0 4px #1e8449;">🎯 Practicar Repaso Automático (20 Preguntas)</a>
             </div>
+
+            <h3 style="color: var(--primary-dark); text-align: left; margin-bottom: 8px;">📊 Diagnóstico Científico por Bloques:</h3>
+            <div class="topic-summary-grid" id="topic-summary"></div>
 
             <div id="revision-lista" class="revision-container">
                 <h4 style="margin-bottom: 10px;">📋 Revisión de Preguntas (Prioridad Errores y Dudas):</h4>
@@ -1210,15 +1213,40 @@ function usarCincuentaCincuentaGlobal() {
     saveState();
 }
 
-function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId }));
+function saveState(completed = false) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId, completed }));
+}
+
+function reiniciarExamenEnBlanco() {
+    if (!confirm("¿Seguro que deseas reiniciar el examen en blanco? Se borrarán las respuestas de este intento (tu historial de Repaso Quirúrgico se mantiene).")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+}
+
+function renderPendingRepasoAlert() {
+    const box = document.getElementById('pending-repaso-alert');
+    if (!box) return;
+    try {
+        const d = (JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}')).dic26_ciencia;
+        const cnt = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
+        if (cnt > 0) {
+            box.style.display = 'block';
+            box.innerHTML = `🎯 <strong>¡Edward!</strong> Tienes <strong>${cnt} pregunta(s)</strong> pendientes de reforzar en Ciencia y Tecnología. <a href="../repaso_quirurgico.html?exam=dic26_ciencia" style="display:inline-block; margin-left:8px; background:#27ae60; color:#fff; text-decoration:none; padding:5px 12px; border-radius:10px; font-weight:bold;">🚀 Ir al Repaso de 20 Preguntas</a>`;
+        }
+    } catch (e) {}
 }
 
 function loadSavedState() {
+    renderPendingRepasoAlert();
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) { updateProgressTracker(); return; }
     try {
         const state = JSON.parse(saved);
+        if (state.completed === true) {
+            localStorage.removeItem(STORAGE_KEY);
+            updateProgressTracker();
+            return;
+        }
         if (state.answers) {
             for (const qIdStr in state.answers) {
                 const qId = parseInt(qIdStr, 10);
@@ -1429,6 +1457,7 @@ function submitExam() {
         localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
     } catch (e) { console.error('Error guardando diagnóstico:', e); }
 
+    saveState(true);
     isExamFinished = true;
     document.getElementById('progress-tracker-box').style.display = 'none';
     const resultsCard = document.getElementById('results');

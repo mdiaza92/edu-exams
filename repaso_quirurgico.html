@@ -443,6 +443,7 @@
     </div>
     <div>
         <button type="button" class="sticky-btn-share" onclick="compartirEvaluacion()">📲 Compartir Evaluación con Papá</button>
+        <button type="button" class="sticky-btn-up" onclick="reiniciarRepasoEnBlanco()">🔄 Reiniciar Repaso en Blanco</button>
         <button type="button" class="sticky-btn-up" onclick="subirAlResumen()">⬆ Resumen</button>
     </div>
 </div>
@@ -450,6 +451,7 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación principal">
         <a href="index.html" class="nav-btn">⬅ Volver a la Agenda</a>
+        <button type="button" class="nav-btn" onclick="reiniciarRepasoEnBlanco()">🔄 Reiniciar Repaso en Blanco</button>
         <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">🎯 Repaso Universal</div>
     </nav>
@@ -505,6 +507,14 @@
 
 <script>
 const DIAG_KEY = 'edu_exams_diagnostico_global';
+const EXAM_REGISTRY = {
+    dic26_comu: { examId: 'dic26_comu', titulo: 'Comunicación — IV Bimestre', materia: 'Comunicación', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/comunicacion_3grado.html', colorPrimary: '#ff4757' },
+    dic26_mate: { examId: 'dic26_mate', titulo: 'Matemática — IV Bimestre', materia: 'Matemática', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/matematica_3grado.html', colorPrimary: '#3742fa' },
+    dic26_ciencia: { examId: 'dic26_ciencia', titulo: 'Ciencia y Tecnología — IV Bimestre', materia: 'Ciencia y Tecnología', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/ciencia_tecnologia_3grado.html', colorPrimary: '#27ae60' },
+    dic26_ps: { examId: 'dic26_ps', titulo: 'Personal Social — IV Bimestre', materia: 'Personal Social', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/personal_social_3grado.html', colorPrimary: '#e67e22' }
+};
+const EDWARD_COMU_PRESET_URL = 'repaso_quirurgico.html?exam=dic26_comu&ids=3,12,27,30,34';
+
 let activeExamId = null;
 let activeQuestions = [];
 let userAnswers = {};
@@ -512,6 +522,57 @@ let dudas = {};
 let comodinUsado = false;
 let isExamFinished = false;
 let globalReportData = null;
+
+function reiniciarRepasoEnBlanco() {
+    if (!confirm('¿Seguro que deseas reiniciar este repaso de 20 preguntas en blanco?')) return;
+    location.reload();
+}
+
+async function fetchBankFromOrigin(examId, forcedIds = []) {
+    const meta = EXAM_REGISTRY[examId];
+    if (!meta) return null;
+    try {
+        const resp = await fetch(meta.rutaOrigen);
+        if (!resp.ok) return null;
+        const html = await resp.text();
+        const match = html.match(/const questions\s*=\s*(\[[\s\S]*?\n\]);/);
+        if (!match) return null;
+        const bank = (new Function(`return ${match[1]};`))();
+        if (!Array.isArray(bank) || !bank.length) return null;
+
+        const blockTotals = {};
+        const blockErrs = {};
+        const forcedSet = new Set(forcedIds);
+        bank.forEach(q => {
+            blockTotals[q.block] = (blockTotals[q.block] || 0) + 1;
+            if (forcedSet.has(q.id)) blockErrs[q.block] = (blockErrs[q.block] || 0) + 1;
+        });
+        const bloquesDebiles = {};
+        for (const b in blockTotals) {
+            const tot = blockTotals[b];
+            const err = blockErrs[b] || 0;
+            const qSample = bank.find(q => String(q.block) === String(b));
+            bloquesDebiles[b] = { name: qSample?.blockName || `Bloque ${b}`, correct: tot - err, total: tot, pct: Math.round(((tot - err) / tot) * 100) };
+        }
+        const errores = bank.filter(q => forcedSet.has(q.id)).map(q => ({ ...q }));
+        const diagObj = {
+            ...meta,
+            fecha: new Date().toLocaleDateString('es-PE'),
+            notaVigesimal: forcedIds.length ? `${Math.round(((bank.length - forcedIds.length) / bank.length) * 20)} / 20` : '-- / 20',
+            errores,
+            dudas: [],
+            bloquesDebiles,
+            bancoCompleto: bank
+        };
+        const allDiag = readAllDiag();
+        allDiag[examId] = diagObj;
+        localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+        return diagObj;
+    } catch (e) {
+        console.error('Error cargando banco remoto:', e);
+        return null;
+    }
+}
 
 function readAllDiag() {
     try { return JSON.parse(localStorage.getItem(DIAG_KEY) || '{}'); }
@@ -521,11 +582,7 @@ function readAllDiag() {
 function renderChips(allDiag) {
     const wrap = document.getElementById('exam-chips');
     const keys = Object.keys(allDiag);
-    if (!keys.length) {
-        wrap.innerHTML = '';
-        return;
-    }
-    wrap.innerHTML = keys.map(examId => {
+    const chipsHtml = keys.map(examId => {
         const d = allDiag[examId];
         const pending = (d.errores?.length || 0) + (d.dudas?.length || 0);
         const badgeText = pending > 0 ? `${pending} pend.` : 'Al día ✓';
@@ -537,6 +594,8 @@ function renderChips(allDiag) {
             </button>
         `;
     }).join('');
+    const presetHtml = `<a href="${EDWARD_COMU_PRESET_URL}" class="exam-chip" style="text-decoration:none; border-color:#ff4757; color:#c0392b; background:#fff5f5;">📖 Repaso Comunicación Edward (3,12,27,30,34)</a>`;
+    wrap.innerHTML = chipsHtml + presetHtml;
 }
 
 function buildSurgicalSet(diag, forcedIds) {
@@ -563,8 +622,12 @@ function buildSurgicalSet(diag, forcedIds) {
     return selected;
 }
 
-function selectExam(examId, forcedIds = []) {
-    const allDiag = readAllDiag();
+async function selectExam(examId, forcedIds = []) {
+    let allDiag = readAllDiag();
+    if (examId && EXAM_REGISTRY[examId] && (!allDiag[examId] || !Array.isArray(allDiag[examId].bancoCompleto) || !allDiag[examId].bancoCompleto.length)) {
+        await fetchBankFromOrigin(examId, forcedIds);
+        allDiag = readAllDiag();
+    }
     const keys = Object.keys(allDiag);
     const diagBanner = document.getElementById('diag-banner');
     const emptyState = document.getElementById('empty-state');
@@ -578,8 +641,11 @@ function selectExam(examId, forcedIds = []) {
         emptyState.style.display = 'block';
         emptyState.innerHTML = `
             <h3>📚 Aún no tienes exámenes rendidos en este dispositivo</h3>
-            <p>Rinde primero una evaluación de 40 preguntas para que podamos guardar tu diagnóstico y armar automáticamente tu repaso quirúrgico de 20 preguntas.</p>
-            <a class="btn-go-exam" href="index.html">⬅ Ir a la Agenda de Exámenes</a>
+            <p>Rinde primero una evaluación de 40 preguntas o abre directamente tu Repaso Quirúrgico de Comunicación (14/12/2026).</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a class="btn-go-exam" href="index.html">⬅ Ir a la Agenda de Exámenes</a>
+                <a class="btn-go-exam" style="background:#ff4757; box-shadow:0 4px #c0392b;" href="${EDWARD_COMU_PRESET_URL}">🎯 Repaso Comunicación Edward (Preg. 3,12,27,30,34)</a>
+            </div>
         `;
         return;
     }

@@ -274,6 +274,8 @@
         <p>Estudiante: <strong>Edward (3.° de Primaria - Sede Vigo)</strong></p>
     </div>
 
+    <div id="repaso-alert-banner" style="display:none; background:linear-gradient(135deg,#fff3cd,#ffe8a1); border:3px solid #f39c12; border-radius:16px; padding:14px 18px; margin-bottom:20px; box-shadow:0 6px 16px rgba(243,156,18,0.18);"></div>
+
     <div class="info-box">
         <span>👩‍🏫 Miss Sara Odar (3.° B Sede Vigo)</span>
         <span>🏫 Grupo Educativo San Luis</span>
@@ -360,10 +362,16 @@
                 <h3>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h3>
                 <p style="font-size: 0.9em; color: #57606f;">Arma un repaso personalizado priorizando tus errores, dudas y bloques más débiles de cualquier evaluación.</p>
                 <div id="repaso-badges" style="display:flex; flex-wrap:wrap; gap:6px; margin:2px 0;"></div>
-                <a href="repaso_quirurgico.html" class="btn-refuerzo">
-                    <span>⚡ Abrir Repaso Quirúrgico Automático</span>
-                    <span>➔</span>
-                </a>
+                <div class="button-group">
+                    <a href="repaso_quirurgico.html" class="btn-refuerzo">
+                        <span>⚡ Abrir Repaso Quirúrgico Automático</span>
+                        <span>➔</span>
+                    </a>
+                    <a href="repaso_quirurgico.html?exam=dic26_comu&amp;ids=3,12,27,30,34" class="btn-refuerzo" style="background:#fff5f5; color:#c0392b; border-color:#ff4757;">
+                        <span>🎯 Repaso Comunicación Edward (Preg. 3, 12, 27, 30, 34 + 15 de refuerzo)</span>
+                        <span>➔</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -393,17 +401,39 @@
 <script>
     (function renderRepasoBadges() {
         const container = document.getElementById('repaso-badges');
-        if (!container) return;
+        const alertBanner = document.getElementById('repaso-alert-banner');
         let diag = {};
         try { diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}'); } catch (e) {}
-        const pendingItems = Object.entries(diag).map(([examId, d]) => {
+        const pendingEntries = Object.entries(diag).map(([examId, d]) => {
             const cnt = (d.errores?.length || 0) + (d.dudas?.length || 0);
-            if (cnt === 0) return null;
-            return `<a href="repaso_quirurgico.html?exam=${examId}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${d.materia || examId}: ${cnt} pend.</a>`;
+            return cnt > 0 ? { examId, materia: d.materia || examId, cnt } : null;
         }).filter(Boolean);
-        container.innerHTML = pendingItems.length
-            ? pendingItems.join('')
-            : '<span style="font-size:0.82em; color:#0e6655; font-weight:bold;">✅ Sin errores pendientes guardados todavía</span>';
+
+        if (alertBanner) {
+            if (pendingEntries.length > 0) {
+                const top = pendingEntries[0];
+                const resumenCursos = pendingEntries.map(p => `${p.materia} (${p.cnt} pregunta${p.cnt === 1 ? '' : 's'} por reforzar)`).join(' • ');
+                alertBanner.style.display = 'block';
+                alertBanner.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div style="font-size:1em; color:#7d4e00;">
+                            <strong>🎯 ¡Edward! Tienes un Repaso Quirúrgico pendiente:</strong> ${resumenCursos}
+                        </div>
+                        <a href="repaso_quirurgico.html?exam=${top.examId}" style="text-decoration:none; background:#16a085; color:#ffffff; padding:9px 18px; border-radius:12px; font-weight:bold; box-shadow:0 3px #0e6655; white-space:nowrap;">
+                            🚀 Iniciar Repaso de 20 Preguntas
+                        </a>
+                    </div>
+                `;
+            } else {
+                alertBanner.style.display = 'none';
+            }
+        }
+
+        if (container) {
+            container.innerHTML = pendingEntries.length
+                ? pendingEntries.map(p => `<a href="repaso_quirurgico.html?exam=${p.examId}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${p.materia}: ${p.cnt} pend.</a>`).join('')
+                : '<span style="font-size:0.82em; color:#0e6655; font-weight:bold;">✅ Sin errores pendientes guardados todavía</span>';
+        }
     })();
 
     if ('serviceWorker' in navigator) {
