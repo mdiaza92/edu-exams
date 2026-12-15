@@ -279,6 +279,35 @@
             margin-left: 6px;
             vertical-align: middle;
         }
+        .exam-card-completed {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            opacity: 0.82;
+            pointer-events: auto;
+        }
+        .exam-card-completed .btn-exam {
+            background: #64748b !important;
+            box-shadow: 0 3px #475569 !important;
+        }
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+            background: #eef2ff;
+            color: #3742fa;
+            border: 1.5px solid #c7d2fe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            min-height: 48px;
+        }
     </style>
 </head>
 <body>
@@ -288,6 +317,9 @@
         <span class="badge-bimestre">IV Bimestre 2026</span>
         <h1>Rol de Evaluaciones Bimestrales — Diciembre 2026</h1>
         <p>Estudiante: <strong>Edward (3.° de Primaria - Sede Vigo)</strong></p>
+        <div>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2026.12.11 • Doble clic para actualizar</button>
+        </div>
     </div>
 
     <div id="repaso-alert-banner" style="display:none; background:linear-gradient(135deg,#fff3cd,#ffe8a1); border:3px solid #f39c12; border-radius:16px; padding:14px 18px; margin-bottom:20px; box-shadow:0 6px 16px rgba(243,156,18,0.18);"></div>
@@ -299,40 +331,6 @@
     </div>
 
     <div class="timeline">
-        <!-- DICIEMBRE 2026: COMUNICACIÓN -->
-        <div class="day-card border-comu" data-exam-date="2026-12-14">
-            <div class="date-box bg-comu">
-                <span class="day-name">IV Bim</span>
-                <span class="day-number">📖</span>
-                <span class="day-month">Diciembre</span>
-            </div>
-            <div class="content-box">
-                <h3>📝 Comunicación (40 Preguntas • 4 Bloques)</h3>
-                <p style="font-size: 0.9em; color: #57606f;">R/RR, MP/MB, Diminutivos/Aumentativos, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo.</p>
-                <a href="Dic26/comunicacion_3grado.html" class="btn-exam btn-comu">
-                    <span>🚀 Iniciar Evaluación IV Bimestre 360°</span>
-                    <span>➔</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- DICIEMBRE 2026: MATEMÁTICA -->
-        <div class="day-card border-mate" data-exam-date="2026-12-15">
-            <div class="date-box bg-mate">
-                <span class="day-name">IV Bim</span>
-                <span class="day-number">🔢</span>
-                <span class="day-month">Diciembre</span>
-            </div>
-            <div class="content-box">
-                <h3>🔢 Matemática (40 Preguntas • 4 Bloques)</h3>
-                <p style="font-size: 0.9em; color: #57606f;">Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos Geométricos.</p>
-                <a href="Dic26/matematica_3grado.html" class="btn-exam btn-mate">
-                    <span>🚀 Iniciar Evaluación IV Bimestre 360°</span>
-                    <span>➔</span>
-                </a>
-            </div>
-        </div>
-
         <!-- MIÉRCOLES 16 DE DICIEMBRE: CIENCIA Y TECNOLOGÍA -->
         <div class="day-card border-ciencia" data-exam-date="2026-12-16">
             <div class="date-box bg-ciencia">
@@ -386,6 +384,40 @@
                 </div>
             </div>
         </div>
+
+        <!-- DICIEMBRE 2026: COMUNICACIÓN (YA RENDIDO) -->
+        <div class="day-card border-comu exam-card-completed" data-exam-date="2026-12-14" data-completed="true">
+            <div class="date-box bg-comu">
+                <span class="day-name">IV Bim</span>
+                <span class="day-number">📖</span>
+                <span class="day-month">Diciembre</span>
+            </div>
+            <div class="content-box">
+                <h3>📝 Comunicación (40 Preguntas • 4 Bloques)</h3>
+                <p style="font-size: 0.9em; color: #57606f;">R/RR, MP/MB, Diminutivos/Aumentativos, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo.</p>
+                <a href="Dic26/comunicacion_3grado.html" class="btn-exam btn-comu">
+                    <span>Volver a practicar (libre)</span>
+                    <span>➔</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- DICIEMBRE 2026: MATEMÁTICA (YA RENDIDO) -->
+        <div class="day-card border-mate exam-card-completed" data-exam-date="2026-12-15" data-completed="true">
+            <div class="date-box bg-mate">
+                <span class="day-name">IV Bim</span>
+                <span class="day-number">🔢</span>
+                <span class="day-month">Diciembre</span>
+            </div>
+            <div class="content-box">
+                <h3>🔢 Matemática (40 Preguntas • 4 Bloques)</h3>
+                <p style="font-size: 0.9em; color: #57606f;">Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos Geométricos.</p>
+                <a href="Dic26/matematica_3grado.html" class="btn-exam btn-mate">
+                    <span>Volver a practicar (libre)</span>
+                    <span>➔</span>
+                </a>
+            </div>
+        </div>
     </div>
 
     <!-- Acceso a Bimestres Pasados -->
@@ -425,8 +457,11 @@
     }
 
     (function markExpiredExamCards() {
+        const timeline = document.querySelector('.timeline');
+        const completedCards = [];
         document.querySelectorAll('.day-card[data-exam-date]').forEach(card => {
-            if (isExamExpired(card.dataset.examDate)) {
+            if (isExamExpired(card.dataset.examDate) || card.dataset.completed === 'true') {
+                card.classList.add('exam-card-completed');
                 const title = card.querySelector('.content-box h3');
                 if (title && !title.querySelector('.badge-rendido')) {
                     const badge = document.createElement('span');
@@ -434,8 +469,14 @@
                     badge.textContent = '✅ Examen rendido';
                     title.appendChild(badge);
                 }
+                const btnSpan = card.querySelector('.btn-exam span:first-child');
+                if (btnSpan) btnSpan.textContent = 'Volver a practicar (libre)';
+                completedCards.push(card);
             }
         });
+        if (timeline && completedCards.length) {
+            completedCards.forEach(card => timeline.appendChild(card));
+        }
     })();
 
     (function renderRepasoBadges() {
@@ -551,6 +592,42 @@
             indexReminderTimer = setInterval(() => showRepasoToastIndex(examId), 300000);
         }
     }
+
+    (function initVersionBadge() {
+        const badge = document.getElementById('app-version-badge');
+        if (!badge) return;
+        let lastTap = 0;
+        const forceUpdateApp = async () => {
+            let toast = document.getElementById('update-overlay-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'update-overlay-toast';
+                toast.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:20px;color:#fff;font-weight:bold;font-size:1.1em;text-align:center;';
+                toast.innerHTML = '<div style="background:#1e293b;border:3px solid #38bdf8;border-radius:18px;padding:22px 26px;max-width:360px;">🔄 Actualizando a la última versión y limpiando caché...</div>';
+                document.body.appendChild(toast);
+            }
+            try {
+                if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                }
+                if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.unregister()));
+                }
+            } catch (e) {}
+            window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
+        };
+        badge.addEventListener('dblclick', forceUpdateApp);
+        badge.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTap < 350) {
+                e.preventDefault();
+                forceUpdateApp();
+            }
+            lastTap = now;
+        });
+    })();
 
     if ('serviceWorker' in navigator) {
         let swRefreshing = false;

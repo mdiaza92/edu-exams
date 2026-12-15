@@ -1,6 +1,7 @@
 {
   "name": "Tutor 360° - Exámenes Edward",
   "short_name": "Tutor 360°",
+  "version": "2026.12.11",
   "description": "Portal interactivo de evaluaciones bimestrales para 3.° de Primaria",
   "start_url": "./index.html",
   "scope": "./",

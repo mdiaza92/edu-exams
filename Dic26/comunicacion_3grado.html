@@ -587,6 +587,24 @@
             touch-action: manipulation;
             min-height: 48px;
         }
+        .version-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #eef2ff;
+            color: #3742fa;
+            border: 1.5px solid #c7d2fe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8em;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            min-height: 48px;
+        }
     </style>
 </head>
 <body>
@@ -613,6 +631,9 @@
     <header>
         <h1>📖 Evaluación 360° de Comunicación</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • Ortografía, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo</p>
+        <div style="margin-top:8px;">
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2026.12.11 • Doble clic para actualizar</button>
+        </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
 
@@ -1799,6 +1820,46 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.onload = renderQuiz;
+
+(function initVersionBadge() {
+    const badge = document.getElementById('app-version-badge');
+    if (!badge) return;
+    let lastTap = 0;
+    const forceUpdateApp = async () => {
+        if (typeof hasExamProgress === 'function' && hasExamProgress() && !isExamFinished) {
+            if (!confirm("⚠️ Tienes un examen en progreso. ¿Deseas actualizar la aplicación ahora? Tu avance guardado se conservará.")) return;
+        }
+        let toast = document.getElementById('update-overlay-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'update-overlay-toast';
+            toast.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:20px;color:#fff;font-weight:bold;font-size:1.1em;text-align:center;';
+            toast.innerHTML = '<div style="background:#1e293b;border:3px solid #38bdf8;border-radius:18px;padding:22px 26px;max-width:360px;">🔄 Actualizando a la última versión y limpiando caché...</div>';
+            document.body.appendChild(toast);
+        }
+        try {
+            if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map(k => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator) {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map(r => r.unregister()));
+            }
+        } catch (e) {}
+        allowExit = true;
+        window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
+    };
+    badge.addEventListener('dblclick', forceUpdateApp);
+    badge.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTap < 350) {
+            e.preventDefault();
+            forceUpdateApp();
+        }
+        lastTap = now;
+    });
+})();
 
 if ('serviceWorker' in navigator) {
     let swRefreshing = false;
