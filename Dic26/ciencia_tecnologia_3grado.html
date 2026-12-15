@@ -1594,6 +1594,30 @@ window.addEventListener('scroll', () => {
     else stickyBar.classList.remove('visible');
 });
 
+function hasExamProgress() {
+    return Object.keys(userAnswers).length > 0 || Object.values(dudas).some(Boolean) || comodinUsado;
+}
+
+window.addEventListener('beforeunload', (e) => {
+    if (!isExamFinished && hasExamProgress()) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const backLink = document.querySelector('a[href="../index.html"]');
+    if (backLink) {
+        backLink.addEventListener('click', (e) => {
+            if (!isExamFinished && Object.keys(userAnswers).length > 0) {
+                if (!confirm("⚠️ Tienes un examen en progreso. ¿Estás seguro de que quieres salir? Tu avance quedará guardado por 3 horas.")) {
+                    e.preventDefault();
+                }
+            }
+        });
+    }
+});
+
 window.onload = renderQuiz;
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}); });

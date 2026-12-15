@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tutor360-cache-v7';
+const CACHE_NAME = 'tutor360-cache-v8';
 const ASSETS = [
   './',
   './index.html',
