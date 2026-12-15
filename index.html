@@ -403,7 +403,17 @@
         const container = document.getElementById('repaso-badges');
         const alertBanner = document.getElementById('repaso-alert-banner');
         let diag = {};
-        try { diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}'); } catch (e) {}
+        try {
+            diag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}');
+            let changed = false;
+            for (const k of Object.keys(diag)) {
+                if (diag[k]?.expiresAt && Date.now() > diag[k].expiresAt) {
+                    delete diag[k];
+                    changed = true;
+                }
+            }
+            if (changed) localStorage.setItem('edu_exams_diagnostico_global', JSON.stringify(diag));
+        } catch (e) {}
         const pendingEntries = Object.entries(diag).map(([examId, d]) => {
             const cnt = (d.errores?.length || 0) + (d.dudas?.length || 0);
             return cnt > 0 ? { examId, materia: d.materia || examId, cnt } : null;

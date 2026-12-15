@@ -1320,8 +1320,10 @@ function usarCincuentaCincuentaGlobal() {
     saveState();
 }
 
+const TTL_MS = 3 * 60 * 60 * 1000;
+
 function saveState() {
-    const state = { answers: userAnswers, dudas, comodinUsado, comodinPreguntaId };
+    const state = { answers: userAnswers, dudas, comodinUsado, comodinPreguntaId, savedAt: Date.now(), expiresAt: Date.now() + TTL_MS };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
@@ -1387,7 +1389,16 @@ function renderPendingRepasoAlert() {
     const box = document.getElementById('pending-repaso-alert');
     if (!box) return;
     try {
-        const d = (JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}')).dic26_comu;
+        const allDiag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}');
+        let changed = false;
+        for (const k of Object.keys(allDiag)) {
+            if (allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) {
+                delete allDiag[k];
+                changed = true;
+            }
+        }
+        if (changed) localStorage.setItem('edu_exams_diagnostico_global', JSON.stringify(allDiag));
+        const d = allDiag.dic26_comu;
         const cnt = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
         if (cnt > 0) {
             box.style.display = 'block';
@@ -1405,6 +1416,11 @@ function loadSavedState() {
     }
     try {
         const state = JSON.parse(saved);
+        if (state.expiresAt && Date.now() > state.expiresAt) {
+            localStorage.removeItem(STORAGE_KEY);
+            updateProgressTracker();
+            return;
+        }
         if (state.completed === true) {
             localStorage.removeItem(STORAGE_KEY);
             updateProgressTracker();
@@ -1642,6 +1658,8 @@ function submitExam() {
             rutaOrigen: 'Dic26/comunicacion_3grado.html',
             colorPrimary: '#ff4757',
             fecha: `${globalReportData.fecha} ${globalReportData.hora}`,
+            savedAt: Date.now(),
+            expiresAt: Date.now() + TTL_MS,
             notaVigesimal: globalReportData.notaVigesimal,
             errores: erroresObj,
             dudas: dudasObj,

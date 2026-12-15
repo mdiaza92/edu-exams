@@ -505,6 +505,7 @@
 
 <script>
 const DIAG_KEY = 'edu_exams_diagnostico_global';
+const TTL_MS = 3 * 60 * 60 * 1000;
 const EXAM_REGISTRY = {
     dic26_comu: { examId: 'dic26_comu', titulo: 'Comunicación — IV Bimestre', materia: 'Comunicación', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/comunicacion_3grado.html', colorPrimary: '#ff4757' },
     dic26_mate: { examId: 'dic26_mate', titulo: 'Matemática — IV Bimestre', materia: 'Matemática', periodo: 'IV Bimestre • Dic 2026', rutaOrigen: 'Dic26/matematica_3grado.html', colorPrimary: '#3742fa' },
@@ -551,6 +552,8 @@ async function fetchBankFromOrigin(examId, forcedIds = []) {
         const diagObj = {
             ...meta,
             fecha: new Date().toLocaleDateString('es-PE'),
+            savedAt: Date.now(),
+            expiresAt: Date.now() + TTL_MS,
             notaVigesimal: forcedIds.length ? `${Math.round(((bank.length - forcedIds.length) / bank.length) * 20)} / 20` : '-- / 20',
             errores,
             dudas: [],
@@ -568,8 +571,18 @@ async function fetchBankFromOrigin(examId, forcedIds = []) {
 }
 
 function readAllDiag() {
-    try { return JSON.parse(localStorage.getItem(DIAG_KEY) || '{}'); }
-    catch { return {}; }
+    try {
+        const allDiag = JSON.parse(localStorage.getItem(DIAG_KEY) || '{}');
+        let changed = false;
+        for (const k of Object.keys(allDiag)) {
+            if (allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) {
+                delete allDiag[k];
+                changed = true;
+            }
+        }
+        if (changed) localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+        return allDiag;
+    } catch { return {}; }
 }
 
 function renderChips(allDiag) {
@@ -856,6 +869,8 @@ function submitExam() {
     if (curDiag) {
         curDiag.errores = (curDiag.errores || []).filter(item => !solvedOrigIds.has(item.id));
         curDiag.dudas = (curDiag.dudas || []).filter(item => !solvedOrigIds.has(item.id));
+        curDiag.savedAt = Date.now();
+        curDiag.expiresAt = Date.now() + TTL_MS;
         localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
     }
     renderChips(allDiag);

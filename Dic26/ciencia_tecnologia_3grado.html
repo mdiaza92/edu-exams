@@ -1211,8 +1211,10 @@ function usarCincuentaCincuentaGlobal() {
     saveState();
 }
 
+const TTL_MS = 3 * 60 * 60 * 1000;
+
 function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: userAnswers, dudas, comodinUsado, comodinPreguntaId, savedAt: Date.now(), expiresAt: Date.now() + TTL_MS }));
 }
 
 let repasoReminderTimer = null;
@@ -1277,7 +1279,16 @@ function renderPendingRepasoAlert() {
     const box = document.getElementById('pending-repaso-alert');
     if (!box) return;
     try {
-        const d = (JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}')).dic26_ciencia;
+        const allDiag = JSON.parse(localStorage.getItem('edu_exams_diagnostico_global') || '{}');
+        let changed = false;
+        for (const k of Object.keys(allDiag)) {
+            if (allDiag[k]?.expiresAt && Date.now() > allDiag[k].expiresAt) {
+                delete allDiag[k];
+                changed = true;
+            }
+        }
+        if (changed) localStorage.setItem('edu_exams_diagnostico_global', JSON.stringify(allDiag));
+        const d = allDiag.dic26_ciencia;
         const cnt = d ? ((d.errores?.length || 0) + (d.dudas?.length || 0)) : 0;
         if (cnt > 0) {
             box.style.display = 'block';
@@ -1292,6 +1303,11 @@ function loadSavedState() {
     if (!saved) { updateProgressTracker(); return; }
     try {
         const state = JSON.parse(saved);
+        if (state.expiresAt && Date.now() > state.expiresAt) {
+            localStorage.removeItem(STORAGE_KEY);
+            updateProgressTracker();
+            return;
+        }
         if (state.completed === true) {
             localStorage.removeItem(STORAGE_KEY);
             updateProgressTracker();
@@ -1498,6 +1514,8 @@ function submitExam() {
             rutaOrigen: 'Dic26/ciencia_tecnologia_3grado.html',
             colorPrimary: '#27ae60',
             fecha: `${globalReportData.fecha} ${globalReportData.hora}`,
+            savedAt: Date.now(),
+            expiresAt: Date.now() + TTL_MS,
             notaVigesimal: globalReportData.notaVigesimal,
             errores: erroresObj,
             dudas: dudasObj,
