@@ -18,19 +18,25 @@
             --border: #cde6e0;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
 
         body {
             font-family: 'Comic Sans MS', 'Comic Neue', cursive, sans-serif;
             background-color: var(--bg-color);
-            padding: calc(15px + env(safe-area-inset-top, 0px)) calc(15px + env(safe-area-inset-right, 0px)) calc(85px + env(safe-area-inset-bottom, 0px)) calc(15px + env(safe-area-inset-left, 0px));
+            padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
         }
 
         .container {
+            width: 100%;
             max-width: 960px;
-            margin: auto;
+            margin: 0 auto;
             background: var(--card-bg);
-            padding: 25px;
+            padding: 16px 20px 120px;
             border-radius: 25px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.08);
             border: 6px solid var(--primary);
@@ -300,16 +306,31 @@
         }
 
         .inline-svg-wrap { margin: 10px 0; text-align: center; }
+        .inline-svg-wrap svg, .question-card svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 820px) {
+            .options {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
 
         .options label {
             display: flex;
             align-items: center;
-            margin: 8px 0;
+            margin: 0;
             cursor: pointer;
-            padding: 10px 14px;
+            padding: 14px 16px;
             border-radius: 10px;
             border: 1px solid var(--border);
-            min-height: 44px;
+            min-height: 54px;
+            font-size: 1.05rem;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .options label:hover { background: #e8f8f5; border-color: var(--primary); }
@@ -407,11 +428,14 @@
             right: 0;
             background: #0e3b32;
             color: #ffffff;
-            padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
+            padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
             display: none;
             justify-content: space-between;
             align-items: center;
             z-index: 100;
+        }
+        @media (min-width: 651px) {
+            .sticky-results-bar { max-height: 68px; }
         }
 
         .sticky-results-bar.visible { display: flex; }
@@ -431,6 +455,12 @@
         .nav-btn, .exam-chip, .powerup-btn, .btn-duda, .btn-main-share, .sticky-btn-share, .sticky-btn-up, .options label, .submit-btn, .btn-go-exam {
             touch-action: manipulation;
             min-height: 48px;
+        }
+        .options label {
+            min-height: 54px;
+        }
+        .tracker-header-row {
+            gap: 10px;
         }
         .version-pill {
             display: inline-flex;
@@ -478,7 +508,7 @@
         <h1>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h1>
         <p class="subtitle">Funciona con cualquier evaluación registrada — prioriza errores, dudas y bloques más débiles</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.0 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.1 • Doble clic para actualizar</button>
         </div>
     </header>
 
@@ -966,7 +996,7 @@ function submitExam() {
     resultsCard.style.display = 'block';
     resultsCard.scrollIntoView({ behavior: 'smooth' });
 
-    const dudaModalList = activeQuestions.filter(q => !errorList.some(e => e.q._idx === q._idx) && (dudas[q._idx] || comodinPreguntaId === q._idx));
+    const dudaModalList = activeQuestions.filter(q => !errorList.some(e => e.q._idx === q._idx) && !!dudas[q._idx]);
     if (errorList.length > 0 || dudaModalList.length > 0) {
         showRepasoRoundModal({
             rondaNum: rondaActual,
