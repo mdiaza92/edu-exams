@@ -572,6 +572,7 @@
             touch-action: manipulation;
             min-height: 48px;
         }
+            .question-card.is-duda { border-color: #f59e0b; background-color: #fffbeb; }
     </style>
 </head>
 <body>
@@ -599,7 +600,7 @@
         <h1>🔢 Evaluación 360° de Matemática</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.1 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
         </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
@@ -616,6 +617,7 @@
         <div class="tracker-stats">
             <span class="stat-answered">✅ Resueltas: <strong id="count-answered">0</strong> de <span id="count-total">40</span></span>
             <span class="stat-pending">⏳ Faltan responder: <strong id="count-pending">40</strong></span>
+            <span class="stat-duda" style="color:#b45309; font-weight:bold;">❓ Con duda: <strong id="count-duda">0</strong></span>
         </div>
         <div class="progress-bar-bg">
             <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
@@ -1253,22 +1255,34 @@ function selectChoice(qId, optIdx) {
 function toggleDuda(qId) {
     dudas[qId] = !dudas[qId];
     const btn = document.getElementById(`btn-duda-${qId}`);
-    if (dudas[qId]) {
-        btn.classList.add('active');
-        btn.innerHTML = '❓ Marcada con Duda';
-    } else {
-        btn.classList.remove('active');
-        btn.innerHTML = '❓ Tengo Duda';
+    const card = document.getElementById(`card-${qId}`);
+    if (btn) {
+        btn.setAttribute('aria-pressed', String(!!dudas[qId]));
+        if (dudas[qId]) {
+            btn.classList.add('active');
+            btn.innerHTML = '❓ Marcada con Duda'; const card = document.getElementById(`card-${qId}`); if (card) card.classList.add('is-duda');
+        } else {
+            btn.classList.remove('active');
+            btn.innerHTML = '❓ Tengo Duda';
+        }
     }
+    if (card) card.classList.toggle('is-duda', !!dudas[qId]);
+    updateProgressTracker();
     saveState();
 }
 
 function updateProgressTracker() {
-    const answered = Object.keys(userAnswers).length;
+    const answered = questions.filter(q => {
+        const val = userAnswers[q.id];
+        return q.type === 'choice' ? (val !== undefined) : (val !== undefined && String(val).trim() !== '');
+    }).length;
     const total = questions.length;
+    const dudaCount = Object.values(dudas).filter(Boolean).length;
     document.getElementById('count-answered').innerText = answered;
     document.getElementById('count-pending').innerText = total - answered;
-    document.getElementById('progress-bar-fill').style.width = `${Math.round((answered / total) * 100)}%`;
+    document.getElementById('progress-bar-fill').value = answered;
+    const dudaEl = document.getElementById('count-duda');
+    if (dudaEl) dudaEl.innerText = dudaCount;
 }
 
 function updateActiveBlockOnScroll() {
@@ -1364,7 +1378,7 @@ function showRepasoModal(opts) {
         <div style="background:#fffbeb;border:1.5px solid #fde68a;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <strong style="color:#1e293b;font-size:0.9em;">Preg. ${d.id} • ${escapeTxt(d.blockName || 'Repaso')}</strong>
-                <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❓ Marcaste duda</span>
+                <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❓ Acertaste con duda</span>
             </div>
             <p style="font-size:0.86em;color:#334155;margin:4px 0 6px;line-height:1.35;">${escapeTxt(d.text)}</p>
             ${corrTxt ? `<p style="font-size:0.84em;color:#15803d;margin:0 0 6px;">✅ Respuesta correcta: <strong>${escapeTxt(corrTxt)}</strong></p>` : ''}
@@ -1516,14 +1530,18 @@ function loadSavedState() {
 
 function submitExam() {
     let firstIncomplete = null;
+    let firstDudaEmpty = null;
     let incompleteCount = 0;
 
     questions.forEach(q => {
         const card = document.getElementById(`card-${q.id}`);
-        if (userAnswers[q.id] === undefined) {
+        const val = userAnswers[q.id];
+        const isEmpty = (q.type === 'choice') ? (val === undefined) : (!val || String(val).trim() === '');
+        if (isEmpty) {
             card.classList.add('incomplete');
             incompleteCount++;
             if (!firstIncomplete) firstIncomplete = card;
+            if (dudas[q.id] && !firstDudaEmpty) firstDudaEmpty = card;
         } else {
             card.classList.remove('incomplete');
         }
@@ -1531,8 +1549,13 @@ function submitExam() {
 
     if (incompleteCount > 0) {
         if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
-        alert(`⚠️ Edward, te faltan responder ${incompleteCount} pregunta(s). ¡Revisa las tarjetas en rojo!`);
-        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (firstDudaEmpty) {
+            alert("⚠️ Marcaste 'Tengo duda' en esta pregunta, pero falta que elijas la opción que creas más probable antes de evaluar.");
+            firstDudaEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            alert(`⚠️ Edward, te faltan responder ${incompleteCount} pregunta(s). ¡Revisa las tarjetas en rojo!`);
+            firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         return;
     }
 

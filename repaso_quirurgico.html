@@ -480,6 +480,7 @@
             touch-action: manipulation;
             min-height: 48px;
         }
+        .question-card.is-duda { border-color: #f59e0b; background-color: #fffbeb; }
     </style>
 </head>
 <body>
@@ -508,7 +509,7 @@
         <h1>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h1>
         <p class="subtitle">Funciona con cualquier evaluación registrada — prioriza errores, dudas y bloques más débiles</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.1 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
         </div>
     </header>
 
@@ -530,6 +531,7 @@
                 <div class="tracker-stats">
                     <span style="color:#0e6655; font-weight:bold;">✅ Resueltas: <strong id="count-answered">0</strong> de 20</span>
                     <span style="color:#d35400; font-weight:bold;">⏳ Faltan: <strong id="count-pending">20</strong></span>
+                    <span style="color:#b45309; font-weight:bold;">❓ Con duda: <strong id="count-duda">0</strong></span>
                 </div>
                 <progress id="progress-bar-fill" class="exam-progress" value="0" max="20" aria-label="Progreso del repaso"></progress>
             </div>
@@ -829,16 +831,27 @@ function selectWrite(idx, val) {
 function toggleDuda(idx) {
     dudas[idx] = !dudas[idx];
     const btn = document.getElementById(`btn-duda-${idx}`);
-    btn.setAttribute('aria-pressed', String(!!dudas[idx]));
-    btn.classList.toggle('active', !!dudas[idx]);
-    btn.innerHTML = dudas[idx] ? '❓ Marcada con Duda' : '❓ Tengo Duda';
+    const card = document.getElementById(`card-${idx}`);
+    if (btn) {
+        btn.setAttribute('aria-pressed', String(!!dudas[idx]));
+        btn.classList.toggle('active', !!dudas[idx]);
+        btn.innerHTML = dudas[idx] ? '❓ Marcada con Duda' : '❓ Tengo Duda';
+    }
+    if (card) card.classList.toggle('is-duda', !!dudas[idx]);
+    updateProgressTracker();
 }
 
 function updateProgressTracker() {
-    const answered = Object.keys(userAnswers).length;
+    const answered = activeQuestions.filter(q => {
+        const val = userAnswers[q._idx];
+        return (q.type === 'write') ? (val !== undefined && String(val).trim() !== '') : (val !== undefined);
+    }).length;
+    const dudaCount = Object.values(dudas).filter(Boolean).length;
     document.getElementById('count-answered').innerText = answered;
     document.getElementById('count-pending').innerText = Math.max(0, activeQuestions.length - answered);
     document.getElementById('progress-bar-fill').value = answered;
+    const dudaEl = document.getElementById('count-duda');
+    if (dudaEl) dudaEl.innerText = dudaCount;
 }
 
 function usarCincuentaCincuentaGlobal() {
@@ -865,7 +878,7 @@ function normalizeText(str) {
 }
 
 function submitExam() {
-    let firstIncomplete = null, incompleteCount = 0;
+    let firstIncomplete = null, firstDudaEmpty = null, incompleteCount = 0;
     activeQuestions.forEach(q => {
         const card = document.getElementById(`card-${q._idx}`);
         const val = userAnswers[q._idx];
@@ -874,13 +887,19 @@ function submitExam() {
             card.classList.add('incomplete');
             incompleteCount++;
             if (!firstIncomplete) firstIncomplete = card;
+            if (dudas[q._idx] && !firstDudaEmpty) firstDudaEmpty = card;
         } else card.classList.remove('incomplete');
     });
 
     if (incompleteCount > 0) {
         if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
-        alert(`⚠️ Edward, te faltan ${incompleteCount} pregunta(s) por responder.`);
-        firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (firstDudaEmpty) {
+            alert("⚠️ Marcaste 'Tengo duda' en esta pregunta, pero falta que elijas la opción que creas más probable antes de evaluar.");
+            firstDudaEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            alert(`⚠️ Edward, te faltan ${incompleteCount} pregunta(s) por responder.`);
+            firstIncomplete.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
         return;
     }
 
@@ -1054,7 +1073,7 @@ function showRepasoRoundModal(opts) {
         <div style="background:#fffbeb;border:1.5px solid #fde68a;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <strong style="color:#1e293b;font-size:0.9em;">Preg. ${d._idx} • ${escapeTxt(d.blockName || 'Repaso')}</strong>
-                <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❓ Marcaste duda</span>
+                <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❓ Acertaste con duda</span>
             </div>
             <p style="font-size:0.86em;color:#334155;margin:4px 0 6px;line-height:1.35;">${escapeTxt(d.text)}</p>
             ${corrTxt ? `<p style="font-size:0.84em;color:#15803d;margin:0 0 6px;">✅ Respuesta correcta: <strong>${escapeTxt(corrTxt)}</strong></p>` : ''}
