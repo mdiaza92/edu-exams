@@ -481,6 +481,12 @@
             min-height: 48px;
         }
         .question-card.is-duda { border-color: #f59e0b; background-color: #fffbeb; }
+        .options label.opt-correct { background: #dcfce7 !important; border-color: #22c55e !important; color: #166534; font-weight: bold; }
+        .options label.opt-wrong { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+        .feedback.instant-box { display: block; font-style: normal; background: #eff6ff; border-left: 5px solid #3b82f6; color: #1e3a8a; }
+        .feedback.instant-box.correct { background: #ecfdf5; border-left-color: #10b981; color: #065f46; }
+        .feedback.instant-box.incorrect { background: #fffbeb; border-left-color: #f59e0b; color: #78350f; }
+        .inline-svg-wrap svg, .inline-svg-wrap img { max-width: 100%; height: auto; display: block; margin: 12px auto; }
     </style>
 </head>
 <body>
@@ -509,7 +515,7 @@
         <h1>🎯 Repaso Quirúrgico Automático (20 Preguntas)</h1>
         <p class="subtitle">Funciona con cualquier evaluación registrada — prioriza errores, dudas y bloques más débiles</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.3 • Doble clic para actualizar</button>
         </div>
     </header>
 
@@ -530,6 +536,8 @@
                 </div>
                 <div class="tracker-stats">
                     <span style="color:#0e6655; font-weight:bold;">✅ Resueltas: <strong id="count-answered">0</strong> de 20</span>
+                    <span style="color:#15803d; font-weight:bold;">🎯 Acertadas: <strong id="count-ok">0</strong></span>
+                    <span style="color:#b91c1c; font-weight:bold;">❌ Por corregir: <strong id="count-err">0</strong></span>
                     <span style="color:#d35400; font-weight:bold;">⏳ Faltan: <strong id="count-pending">20</strong></span>
                     <span style="color:#b45309; font-weight:bold;">❓ Con duda: <strong id="count-duda">0</strong></span>
                 </div>
@@ -780,7 +788,8 @@ function renderQuestions() {
             };
             const [oCls, oLbl] = originMap[q._origin];
             const readingHTML = q.reading ? `<div class="reading-box">${q.reading}</div>` : '';
-            const svgHTML = q.svgInline ? `<div class="inline-svg-wrap">${q.svgInline}</div>` : '';
+            const visualRaw = q.svgInline || q.visual || q.diagram || '';
+            const svgHTML = visualRaw ? `<div class="inline-svg-wrap">${visualRaw}</div>` : '';
 
             let inputHTML = '';
             if (q.type === 'write') {
@@ -816,6 +825,24 @@ function renderQuestions() {
 function selectChoice(idx, optIdx) {
     userAnswers[idx] = optIdx;
     document.getElementById(`card-${idx}`).classList.remove('incomplete');
+    const q = activeQuestions.find(item => item._idx === idx);
+    if (q && q.type !== 'write') {
+        document.querySelectorAll(`input[name="q${idx}"]`).forEach(r => { r.disabled = true; });
+        const correctLbl = document.getElementById(`opt-label-${idx}-${q.answer}`);
+        if (correctLbl) correctLbl.classList.add('opt-correct');
+        const isOk = optIdx === q.answer;
+        if (!isOk) {
+            const wrongLbl = document.getElementById(`opt-label-${idx}-${optIdx}`);
+            if (wrongLbl) wrongLbl.classList.add('opt-wrong');
+        }
+        const fb = document.getElementById(`feedback-${idx}`);
+        if (fb) {
+            fb.className = `feedback instant-box ${isOk ? 'correct' : 'incorrect'}`;
+            fb.innerHTML = isOk
+                ? `<div style="font-weight:bold;margin-bottom:4px;">✅ ¡Excelente! Respuesta correcta</div><div>${q.explanation || ''}</div>${q.tip ? `<div style="margin-top:4px;font-weight:bold;color:#0f766e;">${q.tip}</div>` : ''}`
+                : `<div style="font-weight:bold;color:#b91c1c;margin-bottom:4px;">❌ Revisa por qué: la respuesta correcta es «${q.options[q.answer]}»</div><div><strong>💡 Teoría para recordar:</strong> ${q.explanation || ''}</div>${q.tip ? `<div style="margin-top:4px;font-weight:bold;color:#0f766e;">${q.tip}</div>` : ''}`;
+        }
+    }
     updateProgressTracker();
 }
 
@@ -842,15 +869,31 @@ function toggleDuda(idx) {
 }
 
 function updateProgressTracker() {
-    const answered = activeQuestions.filter(q => {
+    let answered = 0, okCount = 0, errCount = 0;
+    activeQuestions.forEach(q => {
         const val = userAnswers[q._idx];
-        return (q.type === 'write') ? (val !== undefined && String(val).trim() !== '') : (val !== undefined);
-    }).length;
+        const hasVal = (q.type === 'write') ? (val !== undefined && String(val).trim() !== '') : (val !== undefined);
+        if (hasVal) {
+            answered++;
+            if (q.type === 'write') {
+                const ok = Array.isArray(q.correct)
+                    ? q.correct.some(c => normalizeText(val) === normalizeText(c))
+                    : normalizeText(val) === normalizeText(q.correct);
+                if (ok) okCount++; else errCount++;
+            } else {
+                if (val === q.answer) okCount++; else errCount++;
+            }
+        }
+    });
     const dudaCount = Object.values(dudas).filter(Boolean).length;
     document.getElementById('count-answered').innerText = answered;
     document.getElementById('count-pending').innerText = Math.max(0, activeQuestions.length - answered);
     document.getElementById('progress-bar-fill').value = answered;
+    const okEl = document.getElementById('count-ok');
+    const errEl = document.getElementById('count-err');
     const dudaEl = document.getElementById('count-duda');
+    if (okEl) okEl.innerText = okCount;
+    if (errEl) errEl.innerText = errCount;
     if (dudaEl) dudaEl.innerText = dudaCount;
 }
 

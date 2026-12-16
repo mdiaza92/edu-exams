@@ -633,7 +633,7 @@
         <h1>📖 Evaluación 360° de Comunicación</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • Ortografía, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.3 • Doble clic para actualizar</button>
         </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
@@ -837,7 +837,7 @@ const questions = [
     },
     {
         id: 9, block: 1, blockName: "Ortografía y Formación de Palabras", type: "write",
-        text: "Según los ejemplos trabajados en clase, escribe el AUMENTATIVO de la palabra «perro» usando el sufijo -azo:",
+        text: "Escribe el AUMENTATIVO de la palabra «perro» usando el sufijo -azo:",
         correct: "perrazo",
         explanation: "Los aumentativos expresan mayor tamaño o fuerza añadiendo sufijos como -ón, -ona, -azo, -aza, -ote, -ota. De «perro» se forma «perrazo».",
         tip: "💡 Tip: Aumentativo = grandote (-azo, -ón, -ote): perro → perrazo."
@@ -907,7 +907,7 @@ const questions = [
     },
     {
         id: 16, block: 2, blockName: "Juegos de Ingenio Verbal", type: "choice",
-        text: "¿Cuáles son las 3 características principales de una ADIVINANZA enseñadas en clase?",
+        text: "¿Cuáles son las 3 características principales de una ADIVINANZA?",
         options: [
             "Tiene moraleja, autor famoso y 5 párrafos",
             "Da pistas, tiene rima y termina en pregunta",
@@ -1017,7 +1017,18 @@ const questions = [
     },
     {
         id: 26, block: 3, blockName: "Sabiduría Popular y Comunicación Visual", type: "choice",
-        text: "Observa el esquema del afiche en el recuadro lateral. ¿Cuáles son las 4 PARTES PRINCIPALES de un afiche publicitario?",
+        text: "Observa el esquema del afiche en el diagrama SVG. ¿Cuáles son las 4 PARTES PRINCIPALES de un afiche publicitario?",
+        svgInline: `<svg viewBox="0 0 260 135" width="248" height="128" role="img" aria-label="Esquema de las 4 partes de un afiche publicitario" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="6" width="220" height="122" rx="10" fill="#fff" stroke="#ff4757" stroke-width="2.5"/>
+            <rect x="34" y="14" width="192" height="22" rx="6" fill="#ffe4e6" stroke="#fb7185"/>
+            <text x="130" y="29" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#be123c">1. TÍTULO GRANDE</text>
+            <rect x="34" y="42" width="192" height="36" rx="6" fill="#e0f2fe" stroke="#38bdf8"/>
+            <text x="130" y="64" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0369a1">2. IMAGEN LLAMATIVA</text>
+            <rect x="34" y="84" width="192" height="18" rx="5" fill="#fef9c3" stroke="#facc15"/>
+            <text x="130" y="96" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#854d0e">3. ESLOGAN PEGADIZO</text>
+            <rect x="34" y="106" width="192" height="16" rx="5" fill="#dcfce7" stroke="#4ade80"/>
+            <text x="130" y="117" text-anchor="middle" font-size="9" font-weight="bold" fill="#166534">4. MENSAJE / INVITACIÓN</text>
+        </svg>`,
         options: [
             "Título, Introducción, Desarrollo y Desenlace",
             "Título, Eslogan, Imagen y Mensaje",
@@ -1093,7 +1104,7 @@ const questions = [
     },
     {
         id: 32, block: 4, blockName: "Comprensión y Estructura de Textos", type: "choice",
-        text: "En el modelo de texto instructivo para armar un juego trabajado en clase, ¿qué parte indica «para qué jugamos»?",
+        text: "En un texto instructivo para armar un juego, ¿qué parte indica «para qué jugamos»?",
         options: ["Los materiales", "El objetivo", "Las imágenes", "El eslogan"],
         answer: 1,
         explanation: "En el modelo de instrucciones de un juego: Título, Objetivo (indica para qué jugamos), Materiales (qué usaremos), Instrucciones (pasos numerados) e Imágenes.",
@@ -1135,7 +1146,7 @@ const questions = [
     },
     {
         id: 36, block: 4, blockName: "Comprensión y Estructura de Textos", type: "choice",
-        text: "¿Dónde encontramos normalmente textos expositivos según la diapositiva de clase?",
+        text: "¿Dónde encontramos normalmente textos expositivos?",
         options: [
             "En enciclopedias, libros y revistas científicas",
             "Solo en los chistes de los periódicos",

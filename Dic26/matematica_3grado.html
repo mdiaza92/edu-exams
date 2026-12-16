@@ -600,7 +600,7 @@
         <h1>🔢 Evaluación 360° de Matemática</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.3 • Doble clic para actualizar</button>
         </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
@@ -1124,7 +1124,16 @@ const questions = [
     },
     {
         id: 37, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
-        text: "Observa la tabla de conteo de clase. ¿Cuántas caras, vértices y aristas tiene un CUBO?",
+        text: "Observa el cubo en el diagrama SVG. ¿Cuántas caras, vértices y aristas tiene un CUBO?",
+        svgInline: `<svg viewBox="0 0 220 130" width="210" height="124" role="img" aria-label="Cubo 3D con caras planas, vértices y aristas" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="65,35 125,35 125,95 65,95" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+            <polygon points="65,35 95,15 155,15 125,35" fill="#bfdbfe" stroke="#2563eb" stroke-width="2.5"/>
+            <polygon points="125,35 155,15 155,75 125,95" fill="#93c5fd" stroke="#2563eb" stroke-width="2.5"/>
+            <circle cx="125" cy="35" r="4" fill="#dc2626"/>
+            <text x="166" y="34" font-size="10" font-weight="bold" fill="#dc2626">Vértice</text>
+            <text x="95" y="70" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Cara</text>
+            <text x="36" y="70" font-size="10" font-weight="bold" fill="#0f766e">Arista</text>
+        </svg>`,
         options: [
             "5 caras, 5 vértices y 8 aristas",
             "6 caras planas, 8 vértices y 12 aristas",
@@ -1137,7 +1146,7 @@ const questions = [
     },
     {
         id: 38, block: 4, blockName: "Cuadrados Mágicos y Sólidos Geométricos",
-        text: "¿Qué regla cumplen TODAS las PIRÁMIDES según la diapositiva de Miss Sara?",
+        text: "¿Qué regla cumplen TODAS las PIRÁMIDES?",
         options: [
             "Tienen 2 bases circulares y ruedan",
             "Tienen solo 1 base, terminan en una cúspide y sus caras laterales son siempre triángulos",

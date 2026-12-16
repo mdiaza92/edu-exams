@@ -518,7 +518,7 @@
         <h1>🌿 Evaluación 360° de Ciencia y Tecnología</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • El Suelo, La Materia y sus Cambios, Sistema Solar, La Tierra y Energía Eléctrica</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.2 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.3 • Doble clic para actualizar</button>
         </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
@@ -662,6 +662,20 @@ const questions = [
     {
         id: 2, block: 1, blockName: "El Suelo y sus Tipos", type: "choice",
         text: "Observa el diagrama del perfil del suelo. ¿En qué horizonte crecen muchas raíces y encontramos abundante humus?",
+        svgInline: `<svg viewBox="0 0 300 175" width="285" height="166" role="img" aria-label="Diagrama del perfil del suelo: Horizontes O, A, B, C y Roca Madre R" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="8" width="260" height="24" rx="4" fill="#2ecc71" stroke="#1e8449" stroke-width="1.5"/>
+            <text x="150" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Horizonte O (Hojas y restos)</text>
+            <rect x="20" y="34" width="260" height="36" fill="#6e4727" stroke="#4a2e16" stroke-width="1.5"/>
+            <path d="M55,34 Q60,50 48,64 M55,34 Q66,52 72,62 M235,34 Q230,50 242,64" stroke="#d4ac0d" stroke-width="2" fill="none"/>
+            <circle cx="90" cy="48" r="2.5" fill="#1e293b"/><circle cx="205" cy="54" r="2.5" fill="#1e293b"/>
+            <text x="150" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Horizonte A (Raíces y humus)</text>
+            <rect x="20" y="72" width="260" height="30" fill="#b9770e" stroke="#7e5109" stroke-width="1.5"/>
+            <text x="150" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Horizonte B (Arena y arcilla)</text>
+            <rect x="20" y="104" width="260" height="30" fill="#95a5a6" stroke="#5d6d7e" stroke-width="1.5"/>
+            <text x="150" y="123" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Horizonte C (Rocas rotas)</text>
+            <rect x="20" y="136" width="260" height="30" rx="4" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+            <text x="150" y="155" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">Horizonte R (Roca madre)</text>
+        </svg>`,
         options: ["Horizonte C", "Horizonte A", "Horizonte R", "Horizonte O"],
         answer: 1,
         explanation: "El Horizonte A contiene minerales, materia orgánica, abundante humus y muchas raíces de las plantas.",
@@ -975,7 +989,7 @@ const questions = [
     // ==================== BLOQUE 4: LA ENERGÍA ELÉCTRICA Y SU AHORRO ====================
     {
         id: 31, block: 4, blockName: "La Energía Eléctrica y su Ahorro", type: "choice",
-        text: "¿Qué es la energía eléctrica según la ficha de la Semana 07?",
+        text: "¿Qué es la energía eléctrica?",
         options: [
             "Un tipo de alimento que comemos en el recreo",
             "Una forma de energía que permite que muchos aparatos y dispositivos funcionen",
