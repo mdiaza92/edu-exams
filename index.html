@@ -318,7 +318,7 @@
         <h1>Rol de Evaluaciones Bimestrales — Diciembre 2026</h1>
         <p>Estudiante: <strong>Edward (3.° de Primaria - Sede Vigo)</strong></p>
         <div>
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2026.12.11 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.0 • Doble clic para actualizar</button>
         </div>
     </div>
 
@@ -497,23 +497,23 @@
         } catch (e) {}
         const pendingEntries = Object.entries(diag).map(([examId, d]) => {
             const errCnt = d.errores?.length || 0;
-            const tot = d.totalPreguntas || d.bancoCompleto?.length || 40;
-            const pct = ((errCnt / tot) * 100).toFixed(1);
-            return errCnt > 0 ? { examId, materia: d.materia || examId, cnt: errCnt, pct, ronda: d.ronda || 1 } : null;
+            const dudaCnt = d.dudas?.length || 0;
+            const temas = [...new Set([...(d.errores || []), ...(d.dudas || [])].map(q => q.blockName || q.bloqueNombre).filter(Boolean))];
+            return (errCnt > 0 || dudaCnt > 0) ? { examId, materia: d.materia || examId, cnt: errCnt, dudaCnt, nota: d.notaVigesimal || '-- / 20', temas, ronda: d.ronda || 1 } : null;
         }).filter(Boolean);
 
         if (alertBanner) {
             if (pendingEntries.length > 0) {
                 const top = pendingEntries[0];
-                const resumenCursos = pendingEntries.map(p => `${p.materia} (${p.cnt} error${p.cnt === 1 ? '' : 'es'} • ${p.pct} %)`).join(' • ');
+                const resumenCursos = pendingEntries.map(p => `${p.materia} (${p.cnt} error${p.cnt === 1 ? '' : 'es'}, ${p.dudaCnt} duda${p.dudaCnt === 1 ? '' : 's'})`).join(' • ');
                 alertBanner.style.display = 'block';
                 alertBanner.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-style:normal;">
                         <div style="font-size:1em; color:#7d4e00;">
-                            <strong>🎯 ¡Edward! Tienes un Repaso Quirúrgico pendiente (Meta &lt; 1 %):</strong> ${resumenCursos}
+                            <strong>🎯 ¡Edward! Tienes un Repaso Pendiente:</strong> ${resumenCursos}
                         </div>
-                        <a href="repaso_quirurgico.html?exam=${top.examId}" style="text-decoration:none; background:#16a085; color:#ffffff; padding:9px 18px; border-radius:12px; font-weight:bold; box-shadow:0 3px #0e6655; white-space:nowrap;">
-                            🚀 Empezar Repaso (Ronda #${top.ronda})
+                        <a href="repaso_quirurgico.html?exam=${top.examId}" style="text-decoration:none; background:#16a085; color:#ffffff; padding:9px 18px; border-radius:12px; font-weight:bold; box-shadow:0 3px #0e6655; white-space:nowrap; min-height:48px; display:inline-flex; align-items:center;">
+                            🚀 Ir a mi Examen de Repaso (20 Preguntas)
                         </a>
                     </div>
                 `;
@@ -524,8 +524,8 @@
 
         if (container) {
             container.innerHTML = pendingEntries.length
-                ? pendingEntries.map(p => `<a href="repaso_quirurgico.html?exam=${p.examId}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${p.materia}: ${p.pct} % (${p.cnt})</a>`).join('')
-                : '<span style="font-size:0.82em; color:#0e6655; font-weight:bold;">✅ Meta &lt; 1 % cumplida (sin errores pendientes)</span>';
+                ? pendingEntries.map(p => `<a href="repaso_quirurgico.html?exam=${p.examId}" style="text-decoration:none; background:#ffebee; color:#c0392b; border:1px solid #e74c3c; padding:3px 10px; border-radius:10px; font-size:0.8em; font-weight:bold;">${p.materia}: ${p.cnt} error(es) • ${p.dudaCnt} duda(s)</a>`).join('')
+                : '<span style="font-size:0.82em; color:#0e6655; font-weight:bold;">✅ Sin preguntas pendientes por reforzar</span>';
         }
 
         if (pendingEntries.length > 0) {
@@ -543,20 +543,23 @@
             modal.id = 'repaso-modal';
             modal.setAttribute('role', 'dialog');
             modal.setAttribute('aria-modal', 'true');
-            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;font-style:normal;padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));';
             document.body.appendChild(modal);
         }
+        const temasHtml = (top.temas && top.temas.length)
+            ? `<ul style="text-align:left;font-size:0.88em;color:#334155;margin:0 0 14px 18px;line-height:1.45;font-style:normal;">${top.temas.map(t => `<li>📚 ${t}</li>`).join('')}</ul>`
+            : '';
         modal.style.display = 'flex';
         modal.innerHTML = `
-            <div style="background:#fff;border:4px solid #e74c3c;border-radius:22px;max-width:460px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
-                <span style="display:inline-block;background:#ffebee;color:#c0392b;border:1px solid #e74c3c;padding:4px 12px;border-radius:12px;font-size:0.82em;font-weight:bold;margin-bottom:8px;">META DE DOMINIO: &lt; 1 % DE ERROR</span>
-                <h3 style="color:#c0392b;margin-bottom:8px;font-size:1.25em;">🎯 ¡Repaso Quirúrgico Obligatorio! (Ronda #${top.ronda})</h3>
-                <p style="background:#fff8e1;border:2px solid #f39c12;border-radius:12px;padding:10px;color:#7d4e00;font-size:0.95em;margin-bottom:16px;line-height:1.45;">
-                    <strong>${top.materia}:</strong> Margen de error actual <strong>${top.pct} %</strong> (${top.cnt} pregunta${top.cnt === 1 ? '' : 's'} por corregir) — <strong>Meta: &lt; 1 % (0 errores)</strong>
+            <div style="background:#fff;border:4px solid #16a085;border-radius:22px;max-width:480px;width:100%;max-height:92vh;overflow-y:auto;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);font-style:normal;">
+                <h3 style="color:#0f172a;margin-bottom:10px;font-size:1.25em;font-style:normal;">🎯 ¡Hola Edward! Tienes un Repaso Pendiente</h3>
+                <p style="background:#fff8e1;border:2px solid #f39c12;border-radius:12px;padding:12px;color:#7d4e00;font-size:0.95em;margin-bottom:12px;line-height:1.45;font-style:normal;">
+                    <strong>${top.materia}:</strong> Sacaste <strong>${top.nota}</strong> • Te equivocaste en <strong>${top.cnt}</strong> y dudaste en <strong>${top.dudaCnt}</strong>
                 </p>
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                    <a href="repaso_quirurgico.html?exam=${top.examId}" style="text-decoration:none;background:#16a085;color:#fff;padding:13px 18px;border-radius:14px;font-weight:bold;box-shadow:0 4px #0e6655;">🚀 Empezar Repaso Quirúrgico Ahora (20 Preguntas)</a>
-                    <button type="button" onclick="posponerRepasoIndex('${top.examId}')" style="background:transparent;color:#57606f;border:1px solid #ced6e0;padding:8px 14px;border-radius:12px;font-size:0.88em;font-family:inherit;cursor:pointer;">Revisar la agenda primero</button>
+                ${temasHtml}
+                <div style="display:flex;flex-direction:column;gap:10px;font-style:normal;">
+                    <a href="repaso_quirurgico.html?exam=${top.examId}" style="text-decoration:none;background:#16a085;color:#fff;min-height:52px;display:flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:14px;font-weight:bold;box-shadow:0 4px #0e6655;touch-action:manipulation;">🚀 Ir a mi Examen de Repaso (20 Preguntas)</a>
+                    <button type="button" onclick="posponerRepasoIndex('${top.examId}')" style="background:#f8fafc;color:#475569;border:1.5px solid #cbd5e1;min-height:48px;padding:8px 14px;border-radius:12px;font-size:0.9em;font-weight:bold;font-family:inherit;cursor:pointer;touch-action:manipulation;">Revisar la agenda primero</button>
                 </div>
             </div>
         `;
