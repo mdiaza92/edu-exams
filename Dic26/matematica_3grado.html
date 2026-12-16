@@ -573,6 +573,63 @@
             min-height: 48px;
         }
             .question-card.is-duda { border-color: #f59e0b; background-color: #fffbeb; }
+
+        /* Estándar Tablet Fluido + Mapa + TTS (v3.0) */
+        html, body { max-width: 100%; overflow-x: hidden; }
+        body { min-height: 100dvh; }
+        .container { width: 100%; }
+        h1 { font-size: clamp(1.25rem, 2.8vw, 1.7rem); }
+        .question-card, .question-title, .options label, .feedback {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 820px) {
+            .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .options label { min-height: 52px; margin: 0; }
+        .q-actions-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .btn-tts {
+            background: #eef2ff;
+            color: #3742fa;
+            border: 1.5px solid #c7d2fe;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.78em;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            min-height: 40px;
+            touch-action: manipulation;
+        }
+        .q-map-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1.5px dashed #cbd5e1;
+        }
+        .q-map-btn {
+            min-width: 38px;
+            min-height: 38px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: bold;
+            font-size: 0.82em;
+            font-family: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .q-map-btn.answered { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .q-map-btn.duda { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
     </style>
 </head>
 <body>
@@ -600,7 +657,7 @@
         <h1>🔢 Evaluación 360° de Matemática</h1>
         <p class="subtitle">IV Bimestre (Miss Sara Odar) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
         <div style="margin-top:8px;">
-            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v2.3 • Doble clic para actualizar</button>
+            <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v3.0 • Doble clic para actualizar</button>
         </div>
     </header>
     <div id="pending-repaso-alert" style="display:none; background:#fff8e1; border:2px solid #f39c12; border-radius:14px; padding:12px 16px; margin-bottom:16px; text-align:center; font-size:0.94em;"></div>
@@ -610,7 +667,8 @@
             <div class="current-block-badge">
                 <span id="tracker-block-name">📚 Bloque 1: Fracciones Mixtas y Heterogéneas</span>
             </div>
-            <button type="button" class="powerup-btn" id="global-5050" onclick="usarCincuentaCincuentaGlobal()">
+            <button type="button" class="powerup-btn" id="toggle-q-map" style="background:#eef2ff;color:#3742fa;border-color:#c7d2fe;box-shadow:0 3px #a5b4fc;" onclick="toggleQuestionMap()" aria-expanded="false">🗺️ Mapa de preguntas</button>
+                <button type="button" class="powerup-btn" id="global-5050" onclick="usarCincuentaCincuentaGlobal()">
                 ⚡ Usar Comodín 50/50 (1 vez)
             </button>
         </div>
@@ -619,7 +677,8 @@
             <span class="stat-pending">⏳ Faltan responder: <strong id="count-pending">40</strong></span>
             <span class="stat-duda" style="color:#b45309; font-weight:bold;">❓ Con duda: <strong id="count-duda">0</strong></span>
         </div>
-        <div class="progress-bar-bg">
+        <div id="q-map-panel" class="q-map-panel" style="display:none;" aria-label="Mapa rápido de preguntas"></div>
+            <div class="progress-bar-bg">
             <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%;"></div>
         </div>
     </div>
@@ -1228,7 +1287,7 @@ function renderQuiz() {
             card.innerHTML = `
                 <div class="question-header">
                     <div class="question-title">${q.id}. ${q.text}</div>
-                    <button type="button" class="btn-duda" id="btn-duda-${q.id}" onclick="toggleDuda(${q.id})">❓ Tengo Duda</button>
+                    <div class="q-actions-group"><button type="button" class="btn-tts" onclick="speakQuestion(${q.id})" aria-label="Escuchar pregunta ${q.id}">🔊 Escuchar</button><button type="button" class="btn-duda" id="btn-duda-${q.id}" onclick="toggleDuda(${q.id})">❓ Tengo Duda</button></div>
                 </div>
                 ${svgHTML}
                 ${optsHTML}
@@ -1251,6 +1310,7 @@ function renderQuiz() {
         container.appendChild(layout);
     });
 
+    renderQuestionMap();
     loadSavedState();
 }
 
@@ -1289,9 +1349,17 @@ function updateProgressTracker() {
     const dudaCount = Object.values(dudas).filter(Boolean).length;
     document.getElementById('count-answered').innerText = answered;
     document.getElementById('count-pending').innerText = total - answered;
-    document.getElementById('progress-bar-fill').value = answered;
+    const pFill = document.getElementById('progress-bar-fill'); if (pFill) { if (pFill.tagName === 'PROGRESS') pFill.value = answered; else pFill.style.width = ((answered / total) * 100) + '%'; }
     const dudaEl = document.getElementById('count-duda');
     if (dudaEl) dudaEl.innerText = dudaCount;
+    questions.forEach(q => {
+        const mb = document.getElementById(`qmap-${q.id}`);
+        if (!mb) return;
+        const val = userAnswers[q.id];
+        const hasAns = q.type === 'choice' ? (val !== undefined) : (val !== undefined && String(val).trim() !== '');
+        mb.classList.toggle('duda', !!dudas[q.id]);
+        mb.classList.toggle('answered', !dudas[q.id] && hasAns);
+    });
 }
 
 function updateActiveBlockOnScroll() {
@@ -1344,8 +1412,42 @@ function isExamExpired(examDate) {
 
 let repasoReminderTimer = null;
 
+
+function speakText(txt) {
+    if (!('speechSynthesis' in window) || !txt) return;
+    try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+        u.lang = 'es-PE';
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+    } catch (e) {}
+}
+
+function speakQuestion(qId) {
+    const q = questions.find(item => item.id === qId);
+    if (!q) return;
+    const opts = Array.isArray(q.options) ? q.options.map((o, i) => `Opción ${i + 1}: ${o}`).join('. ') : '';
+    speakText(`Pregunta ${q.id}. ${q.text}. ${opts}`);
+}
+
+function toggleQuestionMap() {
+    const panel = document.getElementById('q-map-panel');
+    const btn = document.getElementById('toggle-q-map');
+    if (!panel || !btn) return;
+    const open = panel.style.display === 'none';
+    panel.style.display = open ? 'flex' : 'none';
+    btn.setAttribute('aria-expanded', String(open));
+}
+
+function renderQuestionMap() {
+    const panel = document.getElementById('q-map-panel');
+    if (!panel) return;
+    panel.innerHTML = questions.map(q => `<button type="button" class="q-map-btn" id="qmap-${q.id}" onclick="document.getElementById('card-${q.id}')?.scrollIntoView({behavior:'smooth',block:'center'})">${q.id}</button>`).join('');
+}
+
 function showRepasoModal(opts) {
-    const { examId, cursoNombre, scoreVigesimal, correctCount, totalCount, errItems, dudaItems } = opts;
+    const { examId, cursoNombre, scoreVigesimal, correctCount, totalCount, errItems, dudaItems, bloquesDebiles } = opts;
     const totalReforzar = errItems.length + dudaItems.length;
     if (!totalReforzar) return;
     let modal = document.getElementById('repaso-modal');
@@ -1354,14 +1456,17 @@ function showRepasoModal(opts) {
         modal.id = 'repaso-modal';
         modal.setAttribute('role', 'dialog');
         modal.setAttribute('aria-modal', 'true');
-        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;font-style:normal;padding:calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));';
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;font-style:normal;padding:calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));';
         document.body.appendChild(modal);
     }
 
     const escapeTxt = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const topicPills = bloquesDebiles
+        ? Object.values(bloquesDebiles).map(b => `<span style="display:inline-block;background:${b.pct >= 80 ? '#dcfce7;color:#166534;border:1px solid #86efac' : (b.pct >= 60 ? '#fef9c3;color:#854d0e;border:1px solid #fde047' : '#fee2e2;color:#991b1b;border:1px solid #fca5a5')};padding:3px 9px;border-radius:999px;font-size:0.78em;font-weight:bold;">${escapeTxt(b.name)}: ${b.correct}/${b.total}</span>`).join('')
+        : '';
 
     const errCards = errItems.map(e => `
-        <div style="background:#fff5f5;border:1.5px solid #feb2b2;border-left:5px solid #e74c3c;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;">
+        <div style="background:#fff5f5;border:1.5px solid #feb2b2;border-left:5px solid #e74c3c;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;min-width:0;overflow-wrap:anywhere;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <strong style="color:#1e293b;font-size:0.9em;">Preg. ${e.id} • ${escapeTxt(e.bloqueNombre || e.blockName || 'Repaso')}</strong>
                 <span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❌ Te equivocaste</span>
@@ -1384,7 +1489,7 @@ function showRepasoModal(opts) {
             ? (Array.isArray(d.correct) ? d.correct[0] : (d.correct ?? ''))
             : (Array.isArray(d.options) ? (d.options[d.answer] ?? '') : '');
         return `
-        <div style="background:#fffbeb;border:1.5px solid #fde68a;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;">
+        <div style="background:#fffbeb;border:1.5px solid #fde68a;border-left:5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-style:normal;min-width:0;overflow-wrap:anywhere;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <strong style="color:#1e293b;font-size:0.9em;">Preg. ${d.id} • ${escapeTxt(d.blockName || 'Repaso')}</strong>
                 <span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:0.76em;font-weight:bold;">❓ Acertaste con duda</span>
@@ -1404,25 +1509,59 @@ function showRepasoModal(opts) {
 
     modal.style.display = 'flex';
     modal.innerHTML = `
-        <div style="background:#ffffff;border:4px solid #16a085;border-radius:22px;max-width:640px;width:100%;max-height:92vh;overflow-y:auto;padding:20px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);font-style:normal;">
-            <h3 style="color:#0f172a;margin:0 0 10px;font-size:1.22em;font-style:normal;">📋 Resumen de tu Evaluación: ${escapeTxt(cursoNombre)}</h3>
-            <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-style:normal;">
-                <div style="font-size:1.25em;font-weight:bold;color:#15803d;">🏆 Tu Nota: ${scoreVigesimal} / 20</div>
-                <div style="font-size:0.88em;color:#166534;margin-top:2px;">${correctCount} de ${totalCount} respuestas correctas</div>
+        <div style="background:#ffffff;border:4px solid #16a085;border-radius:22px;max-width:660px;width:100%;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);font-style:normal;">
+            <div style="padding:14px 20px 10px;border-bottom:1.5px solid #e2e8f0;text-align:center;flex-shrink:0;">
+                <h3 style="color:#0f172a;margin:0 0 8px;font-size:clamp(1.05rem, 2.4vw, 1.25rem);font-style:normal;">📋 Resumen de tu Evaluación: ${escapeTxt(cursoNombre)}</h3>
+                <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:8px 12px;margin-bottom:8px;">
+                    <div style="font-size:1.18em;font-weight:bold;color:#15803d;">🏆 Tu Nota: ${scoreVigesimal} / 20 <span style="font-size:0.82em;font-weight:normal;color:#166534;">(${correctCount} de ${totalCount} correctas)</span></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
+                    <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:6px 4px;color:#065f46;font-weight:bold;font-size:0.84em;">✅ Correctas: ${correctCount}</div>
+                    <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:6px 4px;color:#991b1b;font-weight:bold;font-size:0.84em;">❌ Equivocadas: ${errItems.length}</div>
+                    <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px;padding:6px 4px;color:#92400e;font-weight:bold;font-size:0.84em;">❓ Dudaste: ${dudaItems.length}</div>
+                </div>
+                ${topicPills ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:6px;">${topicPills}</div>` : ''}
+                <p style="font-size:0.88em;color:#334155;margin:0;">${subtitulo}</p>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;font-style:normal;">
-                <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:8px 6px;color:#065f46;font-weight:bold;font-size:0.88em;">✅ Correctas: ${correctCount}</div>
-                <div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:8px 6px;color:#991b1b;font-weight:bold;font-size:0.88em;">❌ Equivocadas: ${errItems.length}</div>
-                <div style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:8px 6px;color:#92400e;font-weight:bold;font-size:0.88em;">❓ Dudaste: ${dudaItems.length}</div>
-            </div>
-            <p style="font-size:0.92em;color:#334155;margin:0 0 12px;font-style:normal;">${subtitulo}</p>
-            <div style="text-align:left;margin-bottom:6px;font-weight:bold;color:#0f172a;font-size:0.95em;font-style:normal;">📚 Qué debes reforzar (Explicación y Teoría)</div>
-            <div style="max-height:36vh;overflow-y:auto;text-align:left;padding-right:4px;margin-bottom:14px;font-style:normal;">
+            <div style="flex:1;overflow-y:auto;padding:12px 20px;text-align:left;">
+                <div style="margin-bottom:8px;font-weight:bold;color:#0f172a;font-size:0.93em;">📚 Qué debes reforzar (Explicación y Teoría)</div>
                 ${errCards}${dudaCards}
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px;font-style:normal;">
-                <a href="../repaso_quirurgico.html?exam=${examId}" style="text-decoration:none;background:#16a085;color:#fff;min-height:52px;display:flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:14px;font-weight:bold;font-size:1em;box-shadow:0 4px #0e6655;touch-action:manipulation;">🚀 Hacer mi Examen de Repaso Ahora (20 Preguntas)</a>
-                <button type="button" onclick="posponerRepaso('${examId}', ${errItems.length})" style="background:#f8fafc;color:#475569;border:1.5px solid #cbd5e1;min-height:48px;padding:8px 14px;border-radius:12px;font-size:0.9em;font-weight:bold;font-family:inherit;cursor:pointer;touch-action:manipulation;">👀 Ver todas mis respuestas en el examen</button>
+            <div style="padding:12px 20px 14px;border-top:1.5px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+                <a href="../repaso_quirurgico.html?exam=${examId}" style="text-decoration:none;background:#16a085;color:#fff;min-height:52px;display:flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;font-weight:bold;font-size:1em;box-shadow:0 4px #0e6655;touch-action:manipulation;">🚀 Hacer mi Examen de Repaso Actualizado</a>
+                <button type="button" onclick="posponerRepaso('${examId}', ${errItems.length})" style="background:#ffffff;color:#475569;border:1.5px solid #cbd5e1;min-height:46px;padding:8px 14px;border-radius:12px;font-size:0.88em;font-weight:bold;font-family:inherit;cursor:pointer;touch-action:manipulation;">👀 Ver todas mis respuestas en el examen</button>
+            </div>
+        </div>
+    `;
+}
+
+function showVictoryExamModal(opts) {
+    const { cursoNombre, scoreVigesimal, correctCount, totalCount, bloquesDebiles } = opts;
+    let modal = document.getElementById('repaso-modal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'repaso-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;font-style:normal;padding:calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));';
+        document.body.appendChild(modal);
+    }
+    const escapeTxt = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const topicPills = bloquesDebiles
+        ? Object.values(bloquesDebiles).map(b => `<span style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;padding:3px 9px;border-radius:999px;font-size:0.8em;font-weight:bold;">${escapeTxt(b.name)}: ${b.correct}/${b.total}</span>`).join('')
+        : '';
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+        <div style="background:#ffffff;border:4px solid #22c55e;border-radius:22px;max-width:520px;width:100%;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);font-style:normal;text-align:center;">
+            <div style="padding:20px 22px 14px;flex:1;overflow-y:auto;">
+                <div style="font-size:2.8em;margin-bottom:6px;">🏆</div>
+                <h3 style="color:#15803d;margin:0 0 10px;font-size:clamp(1.1rem, 2.5vw, 1.3rem);font-style:normal;">🏆 ¡Excelente Edward! Dominaste el examen (${scoreVigesimal}/20 • 0 errores)</h3>
+                <p style="color:#334155;font-size:0.94em;margin-bottom:12px;">Respondiste correctamente <strong>${correctCount} de ${totalCount}</strong> preguntas en <strong>${escapeTxt(cursoNombre)}</strong> sin dudas ni errores pendientes.</p>
+                ${topicPills ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px;">${topicPills}</div>` : ''}
+            </div>
+            <div style="padding:12px 20px 16px;border-top:1.5px solid #e2e8f0;background:#f8fafc;display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+                <a href="../index.html" style="text-decoration:none;background:#16a085;color:#fff;min-height:52px;display:flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;font-weight:bold;font-size:1em;box-shadow:0 4px #0e6655;touch-action:manipulation;">🏠 Volver a la Agenda</a>
+                <button type="button" onclick="document.getElementById('repaso-modal').style.display='none'" style="background:#ffffff;color:#475569;border:1.5px solid #cbd5e1;min-height:46px;padding:8px 14px;border-radius:12px;font-size:0.88em;font-weight:bold;font-family:inherit;cursor:pointer;touch-action:manipulation;">👀 Ver todas mis respuestas en el examen</button>
             </div>
         </div>
     `;
@@ -1433,7 +1572,7 @@ function showRepasoTopBar(examId, errCount) {
     if (!bar) {
         bar = document.createElement('div');
         bar.id = 'repaso-pulsing-bar';
-        bar.style.cssText = 'position:sticky;top:calc(6px + env(safe-area-inset-top, 0px));z-index:95;background:#fff3cd;border:3px solid #e74c3c;color:#7d4e00;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 4px 14px rgba(231,76,60,0.22);font-style:normal;';
+        bar.style.cssText = 'position:sticky;top:calc(6px + env(safe-area-inset-top, 0px));z-index:95;background:#fff3cd;border:3px solid #e74c3c;color:#7d4e00;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-style:normal;';
         const container = document.querySelector('.container');
         if (container) container.insertBefore(bar, container.children[2] || container.firstChild);
     }
@@ -1696,42 +1835,64 @@ function submitExam() {
             const st = blockStats[b];
             bloquesDebiles[b] = { name: st.name, correct: st.correct, total: st.total, pct: Math.round((st.correct / st.total) * 100) };
         }
-        allDiag[EXAM_ID] = {
-            examId: EXAM_ID,
-            examDate: EXAM_DATE,
-            titulo: 'Matemática — IV Bimestre',
-            materia: 'Matemática',
-            periodo: 'IV Bimestre • Dic 2026',
-            rutaOrigen: 'Dic26/matematica_3grado.html',
-            colorPrimary: '#3742fa',
-            fecha: `${globalReportData.fecha} ${globalReportData.hora}`,
-            savedAt: Date.now(),
-            expiresAt: Date.now() + TTL_MS,
-            ronda: 1,
-            totalPreguntas: questions.length,
-            margenErrorPct: Number(((erroresObj.length / questions.length) * 100).toFixed(1)),
-            notaVigesimal: globalReportData.notaVigesimal,
-            errores: erroresObj,
-            dudas: dudasObj,
-            bloquesDebiles,
-            bancoCompleto: questions.map(q => ({ ...q }))
-        };
-        localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+        const dudaModalList = questions.filter(q => !errIds.has(q.id) && (dudas[q.id] || comodinPreguntaId === q.id));
+        if (erroresObj.length === 0 && dudasObj.length === 0) {
+            delete allDiag[EXAM_ID];
+            localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+            const alertBox = document.getElementById('pending-repaso-alert');
+            if (alertBox) alertBox.style.display = 'none';
+            const pulsingBar = document.getElementById('repaso-pulsing-bar');
+            if (pulsingBar) pulsingBar.style.display = 'none';
+        } else {
+            allDiag[EXAM_ID] = {
+                examId: EXAM_ID,
+                examDate: EXAM_DATE,
+                titulo: 'Matemática — IV Bimestre',
+                materia: 'Matemática',
+                periodo: 'IV Bimestre • Dic 2026',
+                rutaOrigen: 'Dic26/matematica_3grado.html',
+                colorPrimary: '#16a085',
+                fecha: `${globalReportData.fecha} ${globalReportData.hora}`,
+                savedAt: Date.now(),
+                expiresAt: Date.now() + TTL_MS,
+                ronda: 1,
+                totalPreguntas: questions.length,
+                margenErrorPct: Number(((erroresObj.length / questions.length) * 100).toFixed(1)),
+                notaVigesimal: globalReportData.notaVigesimal,
+                errores: erroresObj,
+                dudas: dudasObj,
+                bloquesDebiles,
+                bancoCompleto: questions.map(q => ({ ...q }))
+            };
+            localStorage.setItem(DIAG_KEY, JSON.stringify(allDiag));
+        }
+        window._lastBloquesDebiles = bloquesDebiles;
     } catch (e) { console.error('Error guardando diagnóstico:', e); }
 
     localStorage.removeItem(STORAGE_KEY);
     isExamFinished = true;
     const dudaModalList = questions.filter(q => !errorList.some(e => e.id === q.id) && (dudas[q.id] || comodinPreguntaId === q.id));
-    if ((errorList.length > 0 || dudaModalList.length > 0) && !isExamExpired(EXAM_DATE)) {
-        showRepasoModal({
-            examId: 'dic26_mate',
-            cursoNombre: 'Matemática',
-            scoreVigesimal,
-            correctCount,
-            totalCount: questions.length,
-            errItems: errorList,
-            dudaItems: dudaModalList
-        });
+    if (!isExamExpired(EXAM_DATE)) {
+        if (errorList.length === 0 && dudaModalList.length === 0) {
+            showVictoryExamModal({
+                cursoNombre: 'Matemática',
+                scoreVigesimal,
+                correctCount,
+                totalCount: questions.length,
+                bloquesDebiles: window._lastBloquesDebiles
+            });
+        } else {
+            showRepasoModal({
+                examId: 'dic26_mate',
+                cursoNombre: 'Matemática',
+                scoreVigesimal,
+                correctCount,
+                totalCount: questions.length,
+                errItems: errorList,
+                dudaItems: dudaModalList,
+                bloquesDebiles: window._lastBloquesDebiles
+            });
+        }
     }
     document.getElementById('progress-tracker-box').style.display = 'none';
     const resultsCard = document.getElementById('results');
