@@ -1,6 +1,6 @@
 # `edu-exams` — Tutor 360° (Edward, 3.° de Primaria)
 
-Portal PWA offline-first con evaluaciones bimestrales interactivas para Edward (3.° B, Sede Vigo).
+Portal PWA offline-first con evaluaciones bimestrales interactivas para Edward (3.° B, Sede Demo).
 
 ## Estructura
 - `index.html`: Agenda principal del bimestre activo + historial de repasos anteriores (`Jul26/`, `Set26/`, `Oct26/`).

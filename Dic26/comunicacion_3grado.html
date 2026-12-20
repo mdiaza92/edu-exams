@@ -682,13 +682,13 @@
 <div class="container">
     <div class="nav-bar">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Demo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">📅 IV Bimestre • Diciembre 2026</div>
     </div>
 
     <header>
         <h1>📖 Evaluación 360° de Comunicación</h1>
-        <p class="subtitle">IV Bimestre (Miss Sara Odar) • Ortografía, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo</p>
+        <p class="subtitle">IV Bimestre (Miss S. O.) • Ortografía, Anagramas, Adivinanzas, Refranes, Afiche, Instructivo y Expositivo</p>
         <div style="margin-top:8px;">
             <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v3.0 • Doble clic para actualizar</button>
         </div>
@@ -828,7 +828,7 @@ const questions = [
         ],
         answer: 0,
         explanation: "La «rr» entre vocales tiene sonido fuerte (cerros = elevaciones de tierra), mientras que la «r» entre vocales tiene sonido suave (ceros = números).",
-        tip: "💡 Tip Miss Sara: Entre vocales, R suena suave (pera/ceros) y RR suena fuerte (perro/cerros)."
+        tip: "💡 Tip la docente: Entre vocales, R suena suave (pera/ceros) y RR suena fuerte (perro/cerros)."
     },
     {
         id: 2, block: 1, blockName: "Ortografía y Formación de Palabras", type: "choice",
@@ -891,7 +891,7 @@ const questions = [
             "-mente, -ción, -dad, -ez"
         ],
         answer: 1,
-        explanation: "Miss Sara enseñó que los diminutivos indican tamaño pequeño y usan los sufijos -ita, -ito, -cito, -cita, -illa, -illo (mesita, ratoncito, papelillo, florcita).",
+        explanation: "la docente enseñó que los diminutivos indican tamaño pequeño y usan los sufijos -ita, -ito, -cito, -cita, -illa, -illo (mesita, ratoncito, papelillo, florcita).",
         tip: "💡 Tip: Diminutivo = chiquito (-ito, -ita, -cito, -illo, -illa)."
     },
     {
@@ -1128,7 +1128,7 @@ const questions = [
     },
     {
         id: 29, block: 3, blockName: "Sabiduría Popular y Comunicación Visual", type: "choice",
-        text: "¿Cuál es el PRIMER paso que enseñó Miss Sara para elaborar un afiche?",
+        text: "¿Cuál es el PRIMER paso que enseñó la docente para elaborar un afiche?",
         options: [
             "Pegarlo en la pared sin revisarlo",
             "Definir el objetivo y el público (qué quieres comunicar: vender, informar o concientizar)",
@@ -1201,7 +1201,7 @@ const questions = [
         ],
         answer: 1,
         explanation: "El texto expositivo explica ideas sobre un tema de forma clara y objetiva. Su función es informar, no opinar ni convencer.",
-        tip: "💡 Tip Miss Sara: Expositivo = informar hechos comprobados, NO opinar ni convencer."
+        tip: "💡 Tip la docente: Expositivo = informar hechos comprobados, NO opinar ni convencer."
     },
     {
         id: 36, block: 4, blockName: "Comprensión y Estructura de Textos", type: "choice",
@@ -1257,7 +1257,7 @@ const questions = [
             "No hay ninguna diferencia entre ambos"
         ],
         answer: 0,
-        explanation: "En la motivación de Semana 04, Miss Sara comparó el cuento (narración literaria) con el texto expositivo (información objetiva basada en hechos comprobados).",
+        explanation: "En la motivación de Semana 04, la docente comparó el cuento (narración literaria) con el texto expositivo (información objetiva basada en hechos comprobados).",
         tip: "💡 Tip: Cuento = narración literaria; Expositivo = hechos reales y objetivos."
     }
 ];
@@ -1827,7 +1827,7 @@ function submitExam() {
         msgElem.innerText = `🌟 ¡Sobresaliente, Edward! Dominas la ortografía, anagramas, adivinanzas, refranes, afiches y textos. (${correctCount}/40 aciertos)`;
         msgElem.style.color = '#196f3d';
     } else if (scoreVigesimal >= 14) {
-        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Revisa las tarjetas con error para asegurar el 20 con Miss Sara. (${correctCount}/40 aciertos)`;
+        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Revisa las tarjetas con error para asegurar el 20 con la docente. (${correctCount}/40 aciertos)`;
         msgElem.style.color = '#7d6608';
     } else {
         msgElem.innerText = `💪 ¡Buen intento, Edward! Repasemos juntos los tips de los bloques en amarillo/rojo con Papá. (${correctCount}/40 aciertos)`;
@@ -1882,9 +1882,9 @@ function submitExam() {
     document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
 
     globalReportData = {
-        alumno: "Edward Diaz",
-        grado: "3.° Primaria B - Sede Vigo",
-        materia: "Comunicación - IV Bimestre (Miss Sara Odar)",
+        alumno: "Edward D.",
+        grado: "3.° Primaria B - Sede Demo",
+        materia: "Comunicación - IV Bimestre (Miss S. O.)",
         fecha: new Date().toLocaleDateString('es-PE'),
         hora: new Date().toLocaleTimeString('es-PE'),
         notaVigesimal: `${scoreVigesimal} / 20`,

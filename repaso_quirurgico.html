@@ -557,7 +557,7 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación principal">
         <a href="index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Demo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">🎯 Repaso Universal</div>
     </nav>
 
@@ -1361,7 +1361,7 @@ function generarTextoReporte() {
     if (!globalReportData) return '';
     const d = globalReportData;
     let txt = `🎯 *REPASO QUIRÚRGICO: ${d.titulo.toUpperCase()}*\n`;
-    txt += `👤 Edward Diaz | 🏆 Nota: *${d.nota}* (${d.aciertos})\n`;
+    txt += `👤 Edward D. | 🏆 Nota: *${d.nota}* (${d.aciertos})\n`;
     txt += `✅ Preguntas superadas y descontadas: ${d.superadas}\n`;
     if (d.errores.length) {
         txt += `\n📌 *Aún por reforzar (${d.errores.length}):*\n`;

@@ -649,13 +649,13 @@
 <div class="container">
     <div class="nav-bar">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Demo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">📅 IV Bimestre • Diciembre 2026</div>
     </div>
 
     <header>
         <h1>🔢 Evaluación 360° de Matemática</h1>
-        <p class="subtitle">IV Bimestre (Miss Sara Odar) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
+        <p class="subtitle">IV Bimestre (Miss S. O.) • Fracciones Mixtas y Heterogéneas, Decimales y Soles, Ecuaciones, Cuadrados Mágicos y Sólidos</p>
         <div style="margin-top:8px;">
             <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v3.0 • Doble clic para actualizar</button>
         </div>
@@ -801,7 +801,7 @@ const questions = [
         options: ["1 1/4", "1 3/4", "2 1/4", "3 1/4"],
         answer: 1,
         explanation: "7 ÷ 4 = 1 (cociente = parte entera) y sobran 3 (residuo = numerador). Se mantiene el denominador 4: 1 3/4.",
-        tip: "💡 Tip Miss Sara: Cociente = entero, Residuo = numerador, Divisor = mismo denominador."
+        tip: "💡 Tip la docente: Cociente = entero, Residuo = numerador, Divisor = mismo denominador."
     },
     {
         id: 2, block: 1, blockName: "Fracciones Mixtas y Heterogéneas",
@@ -900,7 +900,7 @@ const questions = [
         options: ["0,04", "0,4", "4,10", "0,004"],
         answer: 1,
         explanation: "El denominador 10 tiene 1 cero, así que la coma corre 1 espacio a la izquierda: 4/10 = 0,4 (cuatro décimos).",
-        tip: "💡 Tip Miss Sara: 1 cero abajo = 1 cifra después de la coma (décimos)."
+        tip: "💡 Tip la docente: 1 cero abajo = 1 cifra después de la coma (décimos)."
     },
     {
         id: 12, block: 2, blockName: "Números Decimales, Billetes y Monedas",
@@ -949,7 +949,7 @@ const questions = [
     },
     {
         id: 17, block: 2, blockName: "Números Decimales, Billetes y Monedas",
-        text: "Para calcular 8,5 − 3,24, ¿qué paso obligatorio enseñó Miss Sara antes de restar?",
+        text: "Para calcular 8,5 − 3,24, ¿qué paso obligatorio enseñó la docente antes de restar?",
         options: [
             "Quitar la coma a los dos números",
             "Completar con un cero al 8,5 para convertirlo en 8,50",
@@ -1756,7 +1756,7 @@ function submitExam() {
         msgElem.innerText = `🌟 ¡Sobresaliente, Edward! Dominas fracciones, decimales con soles, ecuaciones, cuadrados mágicos y sólidos. (${correctCount}/40 aciertos)`;
         msgElem.style.color = '#196f3d';
     } else if (scoreVigesimal >= 14) {
-        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Repasa las preguntas con error para asegurar el 20 con Miss Sara. (${correctCount}/40 aciertos)`;
+        msgElem.innerText = `👏 ¡Muy buen trabajo, Edward! Repasa las preguntas con error para asegurar el 20 con la docente. (${correctCount}/40 aciertos)`;
         msgElem.style.color = '#7d6608';
     } else {
         msgElem.innerText = `💪 ¡Buen intento, Edward! Practiquemos juntos los pasos de los bloques en amarillo/rojo con Papá. (${correctCount}/40 aciertos)`;
@@ -1811,9 +1811,9 @@ function submitExam() {
     document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
 
     globalReportData = {
-        alumno: "Edward Diaz",
-        grado: "3.° Primaria B - Sede Vigo",
-        materia: "Matemática - IV Bimestre (Miss Sara Odar)",
+        alumno: "Edward D.",
+        grado: "3.° Primaria B - Sede Demo",
+        materia: "Matemática - IV Bimestre (Miss S. O.)",
         fecha: new Date().toLocaleDateString('es-PE'),
         hora: new Date().toLocaleTimeString('es-PE'),
         notaVigesimal: `${scoreVigesimal} / 20`,

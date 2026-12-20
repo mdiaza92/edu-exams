@@ -567,13 +567,13 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación del examen">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Demo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">📅 Jueves 17 Dic 2026</div>
     </nav>
 
     <header>
         <h1>🗺️ Evaluación 360° de Personal Social</h1>
-        <p class="subtitle">IV Bimestre (Miss Sara Odar) • Imperio Incaico (Origen, Política, Educación, Economía, Religión, Caída) y El Virreinato</p>
+        <p class="subtitle">IV Bimestre (Miss S. O.) • Imperio Incaico (Origen, Política, Educación, Economía, Religión, Caída) y El Virreinato</p>
         <div style="margin-top:8px;">
             <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v3.0 • Doble clic para actualizar</button>
         </div>
@@ -1722,8 +1722,8 @@ function submitExam() {
     document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
 
     globalReportData = {
-        alumno: "Edward Diaz", grado: "3.° Primaria B - Sede Vigo",
-        materia: "Personal Social - IV Bimestre (Miss Sara Odar)",
+        alumno: "Edward D.", grado: "3.° Primaria B - Sede Demo",
+        materia: "Personal Social - IV Bimestre (Miss S. O.)",
         fecha: new Date().toLocaleDateString('es-PE'), hora: new Date().toLocaleTimeString('es-PE'),
         notaVigesimal: `${scoreVigesimal} / 20`, aciertos: `${correctCount} de 40 aciertos`,
         diagnosticoBloques: blockStats, totalErrores: errorList.length, detalleErrores: errorList

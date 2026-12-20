@@ -567,13 +567,13 @@
 <div class="container">
     <nav class="nav-bar" aria-label="Navegación del examen">
         <a href="../index.html" class="nav-btn">⬅ Volver a la Agenda</a>
-        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Vigo</div>
+        <div class="badge-student">👦 Alumno: Edward | 3.° B Sede Demo</div>
         <div style="font-size: 0.9rem; font-weight: bold; color: var(--primary-dark);">📅 Miércoles 16 Dic 2026</div>
     </nav>
 
     <header>
         <h1>🌿 Evaluación 360° de Ciencia y Tecnología</h1>
-        <p class="subtitle">IV Bimestre (Miss Sara Odar) • El Suelo, La Materia y sus Cambios, Sistema Solar, La Tierra y Energía Eléctrica</p>
+        <p class="subtitle">IV Bimestre (Miss S. O.) • El Suelo, La Materia y sus Cambios, Sistema Solar, La Tierra y Energía Eléctrica</p>
         <div style="margin-top:8px;">
             <button type="button" id="app-version-badge" class="version-pill" title="Doble clic o doble toque para limpiar caché y actualizar">🏷️ Versión v3.0 • Doble clic para actualizar</button>
         </div>
@@ -1748,8 +1748,8 @@ function submitExam() {
     document.getElementById('sticky-correct-txt').innerText = `${correctCount}/40 aciertos`;
 
     globalReportData = {
-        alumno: "Edward Diaz", grado: "3.° Primaria B - Sede Vigo",
-        materia: "Ciencia y Tecnología - IV Bimestre (Miss Sara Odar)",
+        alumno: "Edward D.", grado: "3.° Primaria B - Sede Demo",
+        materia: "Ciencia y Tecnología - IV Bimestre (Miss S. O.)",
         fecha: new Date().toLocaleDateString('es-PE'), hora: new Date().toLocaleTimeString('es-PE'),
         notaVigesimal: `${scoreVigesimal} / 20`, aciertos: `${correctCount} de 40 aciertos`,
         diagnosticoBloques: blockStats, totalErrores: errorList.length, detalleErrores: errorList

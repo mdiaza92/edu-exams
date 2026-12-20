@@ -670,7 +670,7 @@
 </div>
 
 <script>
-    // Banco completo de 40 preguntas basadas en el temario oficial del Colegio San Luis (III Bimestre)
+    // Banco completo de 40 preguntas basadas en el temario oficial del Colegio Colegio Demo (III Bimestre)
     const questions = [
         // ==================== BLOQUE 1: EL AGUA, SUS ESTADOS Y CAMBIOS FÍSICOS ====================
         {
@@ -1636,9 +1636,9 @@
 
         // Datos para compartir
         globalReportData = {
-            alumno: "Edward Diaz",
+            alumno: "Edward D.",
             grado: "3.° de Primaria",
-            colegio: "San Luis",
+            colegio: "Colegio Demo",
             materia: "Ciencia y Tecnología - III Bimestre",
             fecha: new Date().toLocaleDateString('es-PE'),
             hora: new Date().toLocaleTimeString('es-PE'),
@@ -1701,7 +1701,7 @@
         if (esTabletOMovil && navigator.share) {
             // EN TABLET / CELULAR: Abrir menú nativo de compartir (permite elegir Google Chat, WhatsApp, etc.)
             const shareData = {
-                title: "Evaluación de Ciencia y Tecnología - Edward Diaz (3.° Primaria)",
+                title: "Evaluación de Ciencia y Tecnología - Edward D. (3.° Primaria)",
                 text: texto
             };
             navigator.share(shareData).catch(() => {
